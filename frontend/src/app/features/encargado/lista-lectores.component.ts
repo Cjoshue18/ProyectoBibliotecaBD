@@ -42,7 +42,7 @@ export class ListaLectoresComponent implements OnInit {
   aluApellidoPaterno = '';
   aluApellidoMaterno = '';
   aluCorreo = '';
-  aluIdFacultad = 1;
+  aluIdFacultad = 0;
   aluCodigo = '';
   aluCiclo = 5;
 
@@ -53,8 +53,8 @@ export class ListaLectoresComponent implements OnInit {
   docApellidoPaterno = '';
   docApellidoMaterno = '';
   docCorreo = '';
-  docIdFacultad = 1;
-  docCategoria = 'Auxiliar';
+  docIdFacultad = 0;
+  docCategoria: 'Temporal' | 'Principal' | 'Titular' = 'Temporal';
 
   readonly filtrados = computed(() => {
     const q = this.busqueda().trim().toLowerCase();
@@ -85,9 +85,13 @@ export class ListaLectoresComponent implements OnInit {
       next: ({ lectores, facultades }) => {
         this.lectores.set(lectores);
         this.facultades.set(facultades);
-        if (facultades.length && !this.aluIdFacultad) {
-          this.aluIdFacultad = facultades[0].idFacultad;
-          this.docIdFacultad = facultades[0].idFacultad;
+        if (facultades.length) {
+          if (!facultades.some((f) => f.idFacultad === this.aluIdFacultad)) {
+            this.aluIdFacultad = facultades[0].idFacultad;
+          }
+          if (!facultades.some((f) => f.idFacultad === this.docIdFacultad)) {
+            this.docIdFacultad = facultades[0].idFacultad;
+          }
         }
         this.cargando.set(false);
       },
@@ -123,6 +127,16 @@ export class ListaLectoresComponent implements OnInit {
   }
 
   registrarAlumno(): void {
+    const numeroDoc = this.aluNumeroDoc.trim();
+    const codigoAlumno = this.aluCodigo.trim();
+    const nombres = this.aluNombres.trim();
+    const apellidoPaterno = this.aluApellidoPaterno.trim();
+    const correo = this.aluCorreo.trim();
+    if (!numeroDoc || !codigoAlumno || !nombres || !apellidoPaterno || !correo || !this.aluIdFacultad) {
+      this.feedbackError.set('Completa todos los campos obligatorios del alumno.');
+      return;
+    }
+
     this.procesando.set(true);
     this.feedbackExito.set('');
     this.feedbackError.set('');
@@ -130,19 +144,19 @@ export class ListaLectoresComponent implements OnInit {
     this.lectorApi
       .registrarAlumno({
         tipoDoc: this.aluTipoDoc,
-        numeroDoc: this.aluNumeroDoc.trim(),
-        nombres: this.aluNombres.trim(),
-        apellidoPaterno: this.aluApellidoPaterno.trim(),
+        numeroDoc,
+        nombres,
+        apellidoPaterno,
         apellidoMaterno: this.aluApellidoMaterno.trim() || null,
-        correoInstitucional: this.aluCorreo.trim(),
+        correoInstitucional: correo,
         idFacultad: Number(this.aluIdFacultad),
-        codigoAlumno: this.aluCodigo.trim(),
+        codigoAlumno,
         ciclo: Number(this.aluCiclo),
       })
       .subscribe({
         next: () => {
           this.procesando.set(false);
-          this.feedbackExito.set(`Alumno ${this.aluNombres} ${this.aluApellidoPaterno} registrado.`);
+          this.feedbackExito.set(`Alumno ${nombres} ${apellidoPaterno} registrado.`);
           this.aluNumeroDoc = '';
           this.aluNombres = '';
           this.aluApellidoPaterno = '';
@@ -160,6 +174,15 @@ export class ListaLectoresComponent implements OnInit {
   }
 
   registrarDocente(): void {
+    const numeroDoc = this.docNumeroDoc.trim();
+    const nombres = this.docNombres.trim();
+    const apellidoPaterno = this.docApellidoPaterno.trim();
+    const correo = this.docCorreo.trim();
+    if (!numeroDoc || !nombres || !apellidoPaterno || !correo || !this.docIdFacultad) {
+      this.feedbackError.set('Completa todos los campos obligatorios del docente.');
+      return;
+    }
+
     this.procesando.set(true);
     this.feedbackExito.set('');
     this.feedbackError.set('');
@@ -167,18 +190,18 @@ export class ListaLectoresComponent implements OnInit {
     this.lectorApi
       .registrarDocente({
         tipoDoc: this.docTipoDoc,
-        numeroDoc: this.docNumeroDoc.trim(),
-        nombres: this.docNombres.trim(),
-        apellidoPaterno: this.docApellidoPaterno.trim(),
+        numeroDoc,
+        nombres,
+        apellidoPaterno,
         apellidoMaterno: this.docApellidoMaterno.trim() || null,
-        correoInstitucional: this.docCorreo.trim(),
+        correoInstitucional: correo,
         idFacultad: Number(this.docIdFacultad),
         categoriaDocente: this.docCategoria,
       })
       .subscribe({
         next: () => {
           this.procesando.set(false);
-          this.feedbackExito.set(`Docente ${this.docNombres} ${this.docApellidoPaterno} registrado.`);
+          this.feedbackExito.set(`Docente ${nombres} ${apellidoPaterno} registrado.`);
           this.docNumeroDoc = '';
           this.docNombres = '';
           this.docApellidoPaterno = '';

@@ -17,108 +17,111 @@
     <div class="subpanel-divider">
       <mat-tab-group>
         <mat-tab label="Nuevo Alumno">
-          <div class="form-grid form-grid-spaced">
-            <div class="urp-field">
-              <label for="aluTipoDoc">Tipo Doc.</label>
-              <select id="aluTipoDoc" class="urp-input" [(ngModel)]="aluTipoDoc">
-                <option value="DNI">DNI</option>
-                <option value="CE">CE</option>
-                <option value="Pasaporte">Pasaporte</option>
-              </select>
+          <form (ngSubmit)="registrarAlumno()">
+            <div class="form-grid form-grid-spaced">
+              <div class="urp-field">
+                <label for="aluTipoDoc">Tipo Doc.</label>
+                <select id="aluTipoDoc" name="aluTipoDoc" class="urp-input" [(ngModel)]="aluTipoDoc">
+                  <option value="DNI">DNI</option>
+                  <option value="CE">CE</option>
+                  <option value="Pasaporte">Pasaporte</option>
+                </select>
+              </div>
+              <div class="urp-field">
+                <label for="aluNumDoc">N° Documento</label>
+                <input id="aluNumDoc" name="aluNumeroDoc" class="urp-input" type="text" [(ngModel)]="aluNumeroDoc" />
+              </div>
+              <div class="urp-field">
+                <label for="aluCod">Código Alumno (9 dígitos)</label>
+                <input id="aluCod" name="aluCodigo" class="urp-input" type="text" [(ngModel)]="aluCodigo" placeholder="Ej. 202410101" />
+              </div>
+              <div class="urp-field">
+                <label for="aluNom">Nombres</label>
+                <input id="aluNom" name="aluNombres" class="urp-input" type="text" [(ngModel)]="aluNombres" />
+              </div>
+              <div class="urp-field">
+                <label for="aluPat">Apellido Paterno</label>
+                <input id="aluPat" name="aluApellidoPaterno" class="urp-input" type="text" [(ngModel)]="aluApellidoPaterno" />
+              </div>
+              <div class="urp-field">
+                <label for="aluMat">Apellido Materno</label>
+                <input id="aluMat" name="aluApellidoMaterno" class="urp-input" type="text" [(ngModel)]="aluApellidoMaterno" />
+              </div>
+              <div class="urp-field">
+                <label for="aluCor">Correo Institucional</label>
+                <input id="aluCor" name="aluCorreo" class="urp-input" type="email" [(ngModel)]="aluCorreo" placeholder="nombre@urp.edu.pe" />
+              </div>
+              <div class="urp-field">
+                <label for="aluFac">Facultad</label>
+                <select id="aluFac" name="aluIdFacultad" class="urp-input" [(ngModel)]="aluIdFacultad">
+                  @for (f of facultades(); track f.idFacultad) {
+                    <option [ngValue]="f.idFacultad">{{ f.nombreFacultad }}</option>
+                  }
+                </select>
+              </div>
+              <div class="urp-field">
+                <label for="aluCic">Ciclo (1-14)</label>
+                <input id="aluCic" name="aluCiclo" class="urp-input" type="number" min="1" max="14" [(ngModel)]="aluCiclo" />
+              </div>
             </div>
-            <div class="urp-field">
-              <label for="aluNumDoc">N° Documento</label>
-              <input id="aluNumDoc" class="urp-input" type="text" [(ngModel)]="aluNumeroDoc" />
-            </div>
-            <div class="urp-field">
-              <label for="aluCod">Código Alumno (9 dígitos)</label>
-              <input id="aluCod" class="urp-input" type="text" [(ngModel)]="aluCodigo" placeholder="Ej. 202410101" />
-            </div>
-            <div class="urp-field">
-              <label for="aluNom">Nombres</label>
-              <input id="aluNom" class="urp-input" type="text" [(ngModel)]="aluNombres" />
-            </div>
-            <div class="urp-field">
-              <label for="aluPat">Apellido Paterno</label>
-              <input id="aluPat" class="urp-input" type="text" [(ngModel)]="aluApellidoPaterno" />
-            </div>
-            <div class="urp-field">
-              <label for="aluMat">Apellido Materno</label>
-              <input id="aluMat" class="urp-input" type="text" [(ngModel)]="aluApellidoMaterno" />
-            </div>
-            <div class="urp-field">
-              <label for="aluCor">Correo Institucional</label>
-              <input id="aluCor" class="urp-input" type="email" [(ngModel)]="aluCorreo" placeholder="nombre@urp.edu.pe" />
-            </div>
-            <div class="urp-field">
-              <label for="aluFac">Facultad</label>
-              <select id="aluFac" class="urp-input" [(ngModel)]="aluIdFacultad">
-                @for (f of facultades(); track f.idFacultad) {
-                  <option [value]="f.idFacultad">{{ f.nombreFacultad }}</option>
-                }
-              </select>
-            </div>
-            <div class="urp-field">
-              <label for="aluCic">Ciclo (1-14)</label>
-              <input id="aluCic" class="urp-input" type="number" min="1" max="14" [(ngModel)]="aluCiclo" />
-            </div>
-          </div>
-          <button type="button" class="btn-primary-urp" [disabled]="procesando()" (click)="registrarAlumno()">
-            Guardar Alumno
-          </button>
+            <button type="submit" class="btn-primary-urp" [disabled]="procesando()">
+              Guardar Alumno
+            </button>
+          </form>
         </mat-tab>
 
         <mat-tab label="Nuevo Docente">
-          <div class="form-grid form-grid-spaced">
-            <div class="urp-field">
-              <label for="docTipoDoc">Tipo Doc.</label>
-              <select id="docTipoDoc" class="urp-input" [(ngModel)]="docTipoDoc">
-                <option value="DNI">DNI</option>
-                <option value="CE">CE</option>
-                <option value="Pasaporte">Pasaporte</option>
-              </select>
+          <form (ngSubmit)="registrarDocente()">
+            <div class="form-grid form-grid-spaced">
+              <div class="urp-field">
+                <label for="docTipoDoc">Tipo Doc.</label>
+                <select id="docTipoDoc" name="docTipoDoc" class="urp-input" [(ngModel)]="docTipoDoc">
+                  <option value="DNI">DNI</option>
+                  <option value="CE">CE</option>
+                  <option value="Pasaporte">Pasaporte</option>
+                </select>
+              </div>
+              <div class="urp-field">
+                <label for="docNumDoc">N° Documento</label>
+                <input id="docNumDoc" name="docNumeroDoc" class="urp-input" type="text" [(ngModel)]="docNumeroDoc" />
+              </div>
+              <div class="urp-field">
+                <label for="docNom">Nombres</label>
+                <input id="docNom" name="docNombres" class="urp-input" type="text" [(ngModel)]="docNombres" />
+              </div>
+              <div class="urp-field">
+                <label for="docPat">Apellido Paterno</label>
+                <input id="docPat" name="docApellidoPaterno" class="urp-input" type="text" [(ngModel)]="docApellidoPaterno" />
+              </div>
+              <div class="urp-field">
+                <label for="docMat">Apellido Materno</label>
+                <input id="docMat" name="docApellidoMaterno" class="urp-input" type="text" [(ngModel)]="docApellidoMaterno" />
+              </div>
+              <div class="urp-field">
+                <label for="docCor">Correo Institucional</label>
+                <input id="docCor" name="docCorreo" class="urp-input" type="email" [(ngModel)]="docCorreo" placeholder="nombre@urp.edu.pe" />
+              </div>
+              <div class="urp-field">
+                <label for="docFac">Facultad</label>
+                <select id="docFac" name="docIdFacultad" class="urp-input" [(ngModel)]="docIdFacultad">
+                  @for (f of facultades(); track f.idFacultad) {
+                    <option [ngValue]="f.idFacultad">{{ f.nombreFacultad }}</option>
+                  }
+                </select>
+              </div>
+              <div class="urp-field">
+                <label for="docCat">Categoría Docente</label>
+                <select id="docCat" name="docCategoria" class="urp-input" [(ngModel)]="docCategoria">
+                  <option value="Temporal">Temporal</option>
+                  <option value="Principal">Principal</option>
+                  <option value="Titular">Titular</option>
+                </select>
+              </div>
             </div>
-            <div class="urp-field">
-              <label for="docNumDoc">N° Documento</label>
-              <input id="docNumDoc" class="urp-input" type="text" [(ngModel)]="docNumeroDoc" />
-            </div>
-            <div class="urp-field">
-              <label for="docNom">Nombres</label>
-              <input id="docNom" class="urp-input" type="text" [(ngModel)]="docNombres" />
-            </div>
-            <div class="urp-field">
-              <label for="docPat">Apellido Paterno</label>
-              <input id="docPat" class="urp-input" type="text" [(ngModel)]="docApellidoPaterno" />
-            </div>
-            <div class="urp-field">
-              <label for="docMat">Apellido Materno</label>
-              <input id="docMat" class="urp-input" type="text" [(ngModel)]="docApellidoMaterno" />
-            </div>
-            <div class="urp-field">
-              <label for="docCor">Correo Institucional</label>
-              <input id="docCor" class="urp-input" type="email" [(ngModel)]="docCorreo" placeholder="nombre@urp.edu.pe" />
-            </div>
-            <div class="urp-field">
-              <label for="docFac">Facultad</label>
-              <select id="docFac" class="urp-input" [(ngModel)]="docIdFacultad">
-                @for (f of facultades(); track f.idFacultad) {
-                  <option [value]="f.idFacultad">{{ f.nombreFacultad }}</option>
-                }
-              </select>
-            </div>
-            <div class="urp-field">
-              <label for="docCat">Categoría Docente</label>
-              <select id="docCat" class="urp-input" [(ngModel)]="docCategoria">
-                <option value="Auxiliar">Auxiliar</option>
-                <option value="Asociado">Asociado</option>
-                <option value="Principal">Principal</option>
-                <option value="Contratado">Contratado</option>
-              </select>
-            </div>
-          </div>
-          <button type="button" class="btn-primary-urp" [disabled]="procesando()" (click)="registrarDocente()">
-            Guardar Docente
-          </button>
+            <button type="submit" class="btn-primary-urp" [disabled]="procesando()">
+              Guardar Docente
+            </button>
+          </form>
         </mat-tab>
       </mat-tab-group>
     </div>
