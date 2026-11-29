@@ -2,7 +2,7 @@
   <div class="alert-box alert-ok">{{ feedbackExito() }}</div>
 }
 @if (feedbackError()) {
-  <div class="alert-box alert-err">{{ feedbackError() }}</div>
+  <div class="alert-box alert-err" role="alert">{{ feedbackError() }}</div>
 }
 
 <div class="card-flat">
@@ -125,7 +125,8 @@
           id="pagoNumeroRecibo"
           class="urp-input"
           type="text"
-          [(ngModel)]="numeroRecibo"
+          [ngModel]="numeroRecibo()"
+          (ngModelChange)="numeroRecibo.set($event)"
           placeholder="Ej. REC-2026-0002"
         />
       </div>

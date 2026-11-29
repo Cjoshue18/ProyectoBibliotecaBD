@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
@@ -11,15 +12,18 @@ import {
 } from '../../core/models/biblioteca.models';
 import { CatalogoApiService } from '../../core/services/catalogo-api.service';
 import { LectorApiService } from '../../core/services/lector-api.service';
+import { paginarLista } from '../../shared/utils/catalogo.helpers';
 
 @Component({
   selector: 'app-lista-lectores',
   imports: [FormsModule, MatTableModule, MatPaginatorModule, MatTabsModule],
   templateUrl: './lista-lectores.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ListaLectoresComponent implements OnInit {
   private readonly lectorApi = inject(LectorApiService);
   private readonly catalogoApi = inject(CatalogoApiService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly lectores = signal<LectorResumenDto[]>([]);
   readonly facultades = signal<FacultadDto[]>([]);
@@ -67,10 +71,9 @@ export class ListaLectoresComponent implements OnInit {
     );
   });
 
-  readonly paginados = computed(() => {
-    const start = this.pageIndex() * this.pageSize();
-    return this.filtrados().slice(start, start + this.pageSize());
-  });
+  readonly paginados = computed(() =>
+    paginarLista(this.filtrados(), this.pageIndex(), this.pageSize()),
+  );
 
   ngOnInit(): void {
     this.cargar();
@@ -81,7 +84,9 @@ export class ListaLectoresComponent implements OnInit {
     forkJoin({
       lectores: this.lectorApi.listar(),
       facultades: this.catalogoApi.listarFacultades(),
-    }).subscribe({
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: ({ lectores, facultades }) => {
         this.lectores.set(lectores);
         this.facultades.set(facultades);
@@ -113,7 +118,10 @@ export class ListaLectoresComponent implements OnInit {
     this.feedbackExito.set('');
     this.feedbackError.set('');
 
-    this.lectorApi.cambiarEstado(l.idLector, nuevoEstado).subscribe({
+    this.lectorApi
+      .cambiarEstado(l.idLector, nuevoEstado)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: () => {
         this.procesando.set(false);
         this.feedbackExito.set(`Estado de ${l.nombreCompleto} actualizado a ${nuevoEstado}.`);
@@ -153,6 +161,7 @@ export class ListaLectoresComponent implements OnInit {
         codigoAlumno,
         ciclo: Number(this.aluCiclo),
       })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.procesando.set(false);
@@ -198,6 +207,7 @@ export class ListaLectoresComponent implements OnInit {
         idFacultad: Number(this.docIdFacultad),
         categoriaDocente: this.docCategoria,
       })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.procesando.set(false);

@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { MatIconModule } from '@angular/material/icon';
@@ -16,6 +17,7 @@ import { AuthService } from '../../core/services/auth.service';
 import { CatalogoApiService } from '../../core/services/catalogo-api.service';
 import { CirculacionApiService } from '../../core/services/circulacion-api.service';
 import { LectorApiService } from '../../core/services/lector-api.service';
+import { paginarLista } from '../../shared/utils/catalogo.helpers';
 
 interface EjemplarBuscable {
   isbn: string;
@@ -38,12 +40,14 @@ interface EjemplarBuscable {
   ],
   templateUrl: './registrar-prestamo.component.html',
   styleUrl: './registrar-prestamo.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RegistrarPrestamoComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly lectorApi = inject(LectorApiService);
   private readonly catalogoApi = inject(CatalogoApiService);
   private readonly circulacionApi = inject(CirculacionApiService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly lectores = signal<LectorResumenDto[]>([]);
   readonly libros = signal<LibroCatalogoDto[]>([]);
@@ -82,10 +86,9 @@ export class RegistrarPrestamoComponent implements OnInit {
     );
   });
 
-  readonly lectoresPaginados = computed(() => {
-    const start = this.lectorPageIndex() * 5;
-    return this.lectoresFiltrados().slice(start, start + 5);
-  });
+  readonly lectoresPaginados = computed(() =>
+    paginarLista(this.lectoresFiltrados(), this.lectorPageIndex(), 5),
+  );
 
   readonly ejemplaresDisponibles = computed<EjemplarBuscable[]>(() => {
     const q = this.filtroEjemplar().trim().toLowerCase();
@@ -115,10 +118,9 @@ export class RegistrarPrestamoComponent implements OnInit {
     return lista;
   });
 
-  readonly ejemplaresPaginados = computed(() => {
-    const start = this.ejemplarPageIndex() * 5;
-    return this.ejemplaresDisponibles().slice(start, start + 5);
-  });
+  readonly ejemplaresPaginados = computed(() =>
+    paginarLista(this.ejemplaresDisponibles(), this.ejemplarPageIndex(), 5),
+  );
 
   ngOnInit(): void {
     const pendiente = this.auth.consumirPendientePrestar();
@@ -132,7 +134,9 @@ export class RegistrarPrestamoComponent implements OnInit {
     forkJoin({
       lectores: this.lectorApi.listar(),
       libros: this.catalogoApi.listarLibros(),
-    }).subscribe({
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: ({ lectores, libros }) => {
         this.lectores.set(lectores);
         this.libros.set(libros);
@@ -208,6 +212,7 @@ export class RegistrarPrestamoComponent implements OnInit {
         numeroCopia: ej.numeroCopia,
         tipoPrestamo: this.tipoPrestamo,
       })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.procesando.set(false);

@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import {
@@ -16,11 +17,13 @@ import { LectorApiService } from '../../core/services/lector-api.service';
   selector: 'app-acciones-rapidas',
   imports: [RouterLink],
   templateUrl: './acciones-rapidas.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AccionesRapidasComponent implements OnInit {
   private readonly circulacionApi = inject(CirculacionApiService);
   private readonly lectorApi = inject(LectorApiService);
   private readonly catalogoApi = inject(CatalogoApiService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly prestamos = signal<PrestamoDetalleDto[]>([]);
   readonly deudas = signal<DeudaDetalleDto[]>([]);
@@ -45,7 +48,9 @@ export class AccionesRapidasComponent implements OnInit {
       deudas: this.circulacionApi.listarDeudas(undefined, 'Pendiente'),
       lectores: this.lectorApi.listar(),
       libros: this.catalogoApi.listarLibros(),
-    }).subscribe({
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: ({ prestamos, deudas, lectores, libros }) => {
         this.prestamos.set(prestamos);
         this.deudas.set(deudas);

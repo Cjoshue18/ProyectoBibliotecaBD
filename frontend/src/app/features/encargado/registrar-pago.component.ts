@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
@@ -13,16 +14,19 @@ import {
 import { CirculacionApiService } from '../../core/services/circulacion-api.service';
 import { LectorApiService } from '../../core/services/lector-api.service';
 import { ComprobanteDialogComponent } from '../../shared/components/comprobante-dialog/comprobante-dialog.component';
+import { paginarLista } from '../../shared/utils/catalogo.helpers';
 
 @Component({
   selector: 'app-registrar-pago',
   imports: [FormsModule, MatTableModule, MatPaginatorModule, CurrencyPipe, DatePipe],
   templateUrl: './registrar-pago.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class RegistrarPagoComponent implements OnInit {
   private readonly circulacionApi = inject(CirculacionApiService);
   private readonly lectorApi = inject(LectorApiService);
   private readonly dialog = inject(MatDialog);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly deudas = signal<DeudaDetalleDto[]>([]);
   readonly lectores = signal<LectorResumenDto[]>([]);
@@ -33,7 +37,7 @@ export class RegistrarPagoComponent implements OnInit {
   readonly pageIndex = signal(0);
 
   readonly deudaSeleccionada = signal<DeudaDetalleDto | null>(null);
-  numeroRecibo = '';
+  readonly numeroRecibo = signal('');
 
   readonly cargando = signal(true);
   readonly procesando = signal(false);
@@ -69,10 +73,7 @@ export class RegistrarPagoComponent implements OnInit {
     });
   });
 
-  readonly paginadas = computed(() => {
-    const start = this.pageIndex() * 5;
-    return this.filtradas().slice(start, start + 5);
-  });
+  readonly paginadas = computed(() => paginarLista(this.filtradas(), this.pageIndex(), 5));
 
   ngOnInit(): void {
     this.cargarDatos();
@@ -83,7 +84,9 @@ export class RegistrarPagoComponent implements OnInit {
     forkJoin({
       deudas: this.circulacionApi.listarDeudas(undefined, 'Pendiente'),
       lectores: this.lectorApi.listar(),
-    }).subscribe({
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: ({ deudas, lectores }) => {
         this.deudas.set(deudas);
         this.lectores.set(lectores);
@@ -107,14 +110,14 @@ export class RegistrarPagoComponent implements OnInit {
     this.deudaSeleccionada.set(d);
     this.feedbackError.set('');
     this.feedbackExito.set('');
-    if (!this.numeroRecibo) {
-      this.numeroRecibo = `REC-${new Date().getFullYear()}-${String(d.idDeuda).padStart(4, '0')}`;
+    if (!this.numeroRecibo()) {
+      this.numeroRecibo.set(`REC-${new Date().getFullYear()}-${String(d.idDeuda).padStart(4, '0')}`);
     }
   }
 
   confirmarPago(): void {
     const d = this.deudaSeleccionada();
-    const recibo = this.numeroRecibo.trim();
+    const recibo = this.numeroRecibo().trim();
     if (!d || !recibo) {
       this.feedbackError.set('Selecciona una deuda e ingresa el número de recibo.');
       return;
@@ -124,32 +127,35 @@ export class RegistrarPagoComponent implements OnInit {
     this.feedbackError.set('');
     this.feedbackExito.set('');
 
-    this.circulacionApi.registrarPago(d.idDeuda, recibo).subscribe({
-      next: (pago) => {
-        this.procesando.set(false);
-        this.feedbackExito.set(
-          `Pago registrado con recibo ${pago.numeroRecibo} por S/ ${pago.montoPagado.toFixed(2)}.`,
-        );
-        this.deudaSeleccionada.set(null);
-        this.numeroRecibo = '';
-        this.cargarDatos();
-        this.dialog.open(ComprobanteDialogComponent, {
-          data: {
-            pago,
-            tituloLibro: d.tituloLibro,
-            nombreLector: d.nombreLector,
-            diasRetraso: d.diasRetraso,
-            tarifaDiaria: d.tarifaDiaria,
-          },
-          width: '620px',
-          maxWidth: '95vw',
-        });
-      },
-      error: (err) => {
-        this.procesando.set(false);
-        this.feedbackError.set(extraerMensajeError(err));
-      },
-    });
+    this.circulacionApi
+      .registrarPago(d.idDeuda, recibo)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (pago) => {
+          this.procesando.set(false);
+          this.feedbackExito.set(
+            `Pago registrado con recibo ${pago.numeroRecibo} por S/ ${pago.montoPagado.toFixed(2)}.`,
+          );
+          this.deudaSeleccionada.set(null);
+          this.numeroRecibo.set('');
+          this.cargarDatos();
+          this.dialog.open(ComprobanteDialogComponent, {
+            data: {
+              pago,
+              tituloLibro: d.tituloLibro,
+              nombreLector: d.nombreLector,
+              diasRetraso: d.diasRetraso,
+              tarifaDiaria: d.tarifaDiaria,
+            },
+            width: '620px',
+            maxWidth: '95vw',
+          });
+        },
+        error: (err) => {
+          this.procesando.set(false);
+          this.feedbackError.set(extraerMensajeError(err));
+        },
+      });
   }
 
   anularDeuda(d: DeudaDetalleDto): void {
@@ -157,7 +163,10 @@ export class RegistrarPagoComponent implements OnInit {
     this.feedbackError.set('');
     this.feedbackExito.set('');
 
-    this.circulacionApi.anularDeuda(d.idDeuda).subscribe({
+    this.circulacionApi
+      .anularDeuda(d.idDeuda)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: () => {
         this.procesando.set(false);
         this.feedbackExito.set(`Deuda #${d.idDeuda} condonada / anulada.`);

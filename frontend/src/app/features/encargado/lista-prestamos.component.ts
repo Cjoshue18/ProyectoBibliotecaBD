@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
@@ -15,15 +16,18 @@ import {
 import { CirculacionApiService } from '../../core/services/circulacion-api.service';
 import { ComprobanteDialogComponent } from '../../shared/components/comprobante-dialog/comprobante-dialog.component';
 import { DeudaDetalleDialogComponent } from '../../shared/components/deuda-detalle-dialog/deuda-detalle-dialog.component';
+import { paginarLista } from '../../shared/utils/catalogo.helpers';
 
 @Component({
   selector: 'app-lista-prestamos',
   imports: [FormsModule, RouterLink, MatTableModule, MatPaginatorModule, DatePipe],
   templateUrl: './lista-prestamos.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ListaPrestamosComponent implements OnInit {
   private readonly circulacionApi = inject(CirculacionApiService);
   private readonly dialog = inject(MatDialog);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly prestamos = signal<PrestamoDetalleDto[]>([]);
   readonly deudas = signal<DeudaDetalleDto[]>([]);
@@ -67,10 +71,9 @@ export class ListaPrestamosComponent implements OnInit {
     });
   });
 
-  readonly paginados = computed(() => {
-    const start = this.pageIndex() * this.pageSize();
-    return this.filtrados().slice(start, start + this.pageSize());
-  });
+  readonly paginados = computed(() =>
+    paginarLista(this.filtrados(), this.pageIndex(), this.pageSize()),
+  );
 
   ngOnInit(): void {
     this.cargar();
@@ -82,7 +85,9 @@ export class ListaPrestamosComponent implements OnInit {
       prestamos: this.circulacionApi.listarPrestamos(),
       deudas: this.circulacionApi.listarDeudas(),
       pagos: this.circulacionApi.listarPagos(),
-    }).subscribe({
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: ({ prestamos, deudas, pagos }) => {
         this.prestamos.set(prestamos);
         this.deudas.set(deudas);
@@ -106,7 +111,10 @@ export class ListaPrestamosComponent implements OnInit {
     this.feedbackExito.set('');
     this.feedbackError.set('');
 
-    this.circulacionApi.registrarDevolucion(p.idPrestamo).subscribe({
+    this.circulacionApi
+      .registrarDevolucion(p.idPrestamo)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: (res) => {
         this.procesando.set(false);
         const extraMora =
