@@ -102,6 +102,23 @@
     </form>
   }
 
+  @if (trasladandoEjemplar(); as tras) {
+    <form class="alert-box alert-spaced" (ngSubmit)="guardarTraslado()">
+      <div class="kicker-caps kicker-spaced-sm">
+        Trasladar Ejemplar {{ tras.isbn }} (#{{ tras.numeroCopia }}) — {{ tras.titulo }}
+      </div>
+      <div class="inline-actions">
+        <select class="urp-input input-flex" name="trasladoIdFacultad" [(ngModel)]="trasladoIdFacultad">
+          @for (f of facultades(); track f.idFacultad) {
+            <option [ngValue]="f.idFacultad">{{ f.nombreFacultad }}</option>
+          }
+        </select>
+        <button type="submit" class="btn-primary-urp" [disabled]="procesando()">Guardar</button>
+        <button type="button" class="btn-secondary-urp" (click)="trasladandoEjemplar.set(null)">Cancelar</button>
+      </div>
+    </form>
+  }
+
   <div class="urp-field">
     <label for="encSearchCatalogo">Buscar libro o ejemplar (por título, autor o ISBN)</label>
     <input
@@ -148,6 +165,9 @@
             <div class="inline-actions">
               <button type="button" class="btn-secondary-urp" (click)="iniciarEdicionTitulo(ej)">
                 Editar título
+              </button>
+              <button type="button" class="btn-secondary-urp" (click)="iniciarTraslado(ej)">
+                Trasladar
               </button>
               @for (dest of transicionesDisponibles(ej.tipoEstadoFisico); track dest) {
                 <button type="button" class="btn-secondary-urp" [disabled]="procesando()" (click)="cambiarEstado(ej, dest)">

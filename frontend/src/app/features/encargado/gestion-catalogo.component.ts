@@ -60,6 +60,8 @@ export class GestionCatalogoComponent implements OnInit {
   readonly pageSize = signal(6);
 
   readonly editandoLibro = signal<{ idLibro: number; titulo: string } | null>(null);
+  readonly trasladandoEjemplar = signal<EjemplarGestionRow | null>(null);
+  trasladoIdFacultad = 0;
   readonly mostrarExtra = signal<'none' | 'edicion' | 'ejemplar'>('none');
 
   // Form nueva edición / nuevo ejemplar
@@ -250,6 +252,39 @@ export class GestionCatalogoComponent implements OnInit {
         this.feedbackError.set(extraerMensajeError(err));
       },
     });
+  }
+
+  iniciarTraslado(row: EjemplarGestionRow): void {
+    this.trasladandoEjemplar.set(row);
+    const actual = this.facultades().find((f) => f.nombreFacultad === row.nombreFacultad);
+    this.trasladoIdFacultad = actual?.idFacultad ?? (this.facultades()[0]?.idFacultad || 0);
+    this.feedbackExito.set('');
+    this.feedbackError.set('');
+  }
+
+  guardarTraslado(): void {
+    const row = this.trasladandoEjemplar();
+    if (!row || !this.trasladoIdFacultad) return;
+
+    this.procesando.set(true);
+    this.feedbackExito.set('');
+    this.feedbackError.set('');
+
+    this.catalogoApi
+      .trasladarEjemplar(row.isbn, row.numeroCopia, Number(this.trasladoIdFacultad))
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.procesando.set(false);
+          this.feedbackExito.set(`Ejemplar ${row.isbn} (#${row.numeroCopia}) trasladado.`);
+          this.trasladandoEjemplar.set(null);
+          this.cargar();
+        },
+        error: (err) => {
+          this.procesando.set(false);
+          this.feedbackError.set(extraerMensajeError(err));
+        },
+      });
   }
 
   registrarEdicion(): void {

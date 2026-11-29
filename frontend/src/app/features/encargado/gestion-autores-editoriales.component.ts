@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { forkJoin } from 'rxjs';
-import { AutorDto, EditorialDto, extraerMensajeError } from '../../core/models/biblioteca.models';
+import { AutorDto, EditorialDto, FacultadDto, extraerMensajeError } from '../../core/models/biblioteca.models';
 import { CatalogoApiService } from '../../core/services/catalogo-api.service';
 import { paginarLista } from '../../shared/utils/catalogo.helpers';
 
@@ -20,6 +20,8 @@ export class GestionAutoresEditorialesComponent implements OnInit {
 
   readonly autores = signal<AutorDto[]>([]);
   readonly editoriales = signal<EditorialDto[]>([]);
+  readonly facultades = signal<FacultadDto[]>([]);
+  readonly nuevaFacultadNombre = signal('');
 
   readonly nuevoAutorNombre = signal('');
   readonly filtroAutores = signal('');
@@ -36,6 +38,7 @@ export class GestionAutoresEditorialesComponent implements OnInit {
 
   readonly colsAutores = ['idAutor', 'nombreAutor'];
   readonly colsEditoriales = ['idEditorial', 'nombreEditorial', 'paisOrigen'];
+  readonly colsFacultades = ['idFacultad', 'nombreFacultad'];
 
   readonly autoresFiltrados = computed(() => {
     const q = this.filtroAutores().trim().toLowerCase();
@@ -68,12 +71,14 @@ export class GestionAutoresEditorialesComponent implements OnInit {
     forkJoin({
       autores: this.catalogoApi.listarAutores(),
       editoriales: this.catalogoApi.listarEditoriales(),
+      facultades: this.catalogoApi.listarFacultades(),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-        next: ({ autores, editoriales }) => {
+        next: ({ autores, editoriales, facultades }) => {
           this.autores.set(autores);
           this.editoriales.set(editoriales);
+          this.facultades.set(facultades);
         },
         error: (err) => this.feedbackError.set(extraerMensajeError(err)),
       });
@@ -151,5 +156,32 @@ export class GestionAutoresEditorialesComponent implements OnInit {
 
   onEdPage(e: PageEvent): void {
     this.edPageIndex.set(e.pageIndex);
+  }
+
+  registrarFacultad(): void {
+    const nom = this.nuevaFacultadNombre().trim();
+    if (!nom) {
+      this.feedbackError.set('Ingresa el nombre de la facultad.');
+      return;
+    }
+
+    this.procesando.set(true);
+    this.feedbackExito.set('');
+    this.feedbackError.set('');
+    this.catalogoApi
+      .crearFacultad(nom)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (f) => {
+          this.procesando.set(false);
+          this.feedbackExito.set(`Facultad '${f.nombreFacultad}' registrada.`);
+          this.nuevaFacultadNombre.set('');
+          this.cargar();
+        },
+        error: (err) => {
+          this.procesando.set(false);
+          this.feedbackError.set(extraerMensajeError(err));
+        },
+      });
   }
 }

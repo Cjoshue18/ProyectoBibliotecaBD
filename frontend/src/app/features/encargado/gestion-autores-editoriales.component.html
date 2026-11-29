@@ -135,3 +135,41 @@
     (page)="onEdPage($event)"
   />
 </div>
+
+<div class="card-flat">
+  <div class="card-header-row">
+    <h2 class="section-serif heading-flush">Gestión de Facultades</h2>
+  </div>
+
+  <div class="form-grid">
+    <div class="urp-field">
+      <label for="newFacNombre">Nueva Facultad</label>
+      <input
+        id="newFacNombre"
+        class="urp-input"
+        type="text"
+        [ngModel]="nuevaFacultadNombre()"
+        (ngModelChange)="nuevaFacultadNombre.set($event)"
+        placeholder="Ej. Facultad de Psicología"
+      />
+    </div>
+  </div>
+  <button type="button" class="btn-primary-urp btn-spaced" [disabled]="procesando()" (click)="registrarFacultad()">
+    Registrar Facultad
+  </button>
+
+  <div class="table-wrap">
+    <table mat-table [dataSource]="facultades()" class="full-table">
+      <ng-container matColumnDef="idFacultad">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let f">#{{ f.idFacultad }}</td>
+      </ng-container>
+      <ng-container matColumnDef="nombreFacultad">
+        <th mat-header-cell *matHeaderCellDef>Facultad</th>
+        <td mat-cell *matCellDef="let f">{{ f.nombreFacultad }}</td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="colsFacultades"></tr>
+      <tr mat-row *matRowDef="let row; columns: colsFacultades"></tr>
+    </table>
+  </div>
+</div>
