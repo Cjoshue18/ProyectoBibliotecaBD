@@ -2,7 +2,7 @@
   <div class="alert-box alert-ok">{{ feedbackExito() }}</div>
 }
 @if (feedbackError()) {
-  <div class="alert-box alert-err">{{ feedbackError() }}</div>
+  <div class="alert-box alert-err" role="alert">{{ feedbackError() }}</div>
 }
 
 <div class="card-flat">
@@ -17,7 +17,8 @@
         id="newAutorNombre"
         class="urp-input"
         type="text"
-        [(ngModel)]="nuevoAutorNombre"
+        [ngModel]="nuevoAutorNombre()"
+        (ngModelChange)="nuevoAutorNombre.set($event)"
         placeholder="Ej. Andrew S. Tanenbaum"
       />
     </div>
@@ -74,7 +75,8 @@
         id="newEdNombre"
         class="urp-input"
         type="text"
-        [(ngModel)]="nuevaEdNombre"
+        [ngModel]="nuevaEdNombre()"
+        (ngModelChange)="nuevaEdNombre.set($event)"
         placeholder="Ej. Addison-Wesley"
       />
     </div>
@@ -84,7 +86,8 @@
         id="newEdPais"
         class="urp-input"
         type="text"
-        [(ngModel)]="nuevaEdPais"
+        [ngModel]="nuevaEdPais()"
+        (ngModelChange)="nuevaEdPais.set($event)"
         placeholder="Ej. Estados Unidos"
       />
     </div>

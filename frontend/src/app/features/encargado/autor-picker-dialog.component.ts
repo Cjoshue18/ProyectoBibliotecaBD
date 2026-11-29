@@ -1,9 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { AutorDto } from '../../core/models/biblioteca.models';
+import { paginarLista } from '../../shared/utils/catalogo.helpers';
 
 export interface AutorPickerDialogData {
   autores: AutorDto[];
@@ -20,6 +21,7 @@ export interface AutorPickerDialogResult {
   imports: [FormsModule, MatDialogModule, MatTableModule, MatPaginatorModule],
   templateUrl: './autor-picker-dialog.component.html',
   styleUrl: './autor-picker-dialog.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AutorPickerDialogComponent {
   readonly data = inject<AutorPickerDialogData>(MAT_DIALOG_DATA);
@@ -38,10 +40,7 @@ export class AutorPickerDialogComponent {
     return this.data.autores.filter((a) => !q || a.nombreAutor.toLowerCase().includes(q));
   });
 
-  readonly paginados = computed(() => {
-    const start = this.pageIndex() * 6;
-    return this.filtrados().slice(start, start + 6);
-  });
+  readonly paginados = computed(() => paginarLista(this.filtrados(), this.pageIndex(), 6));
 
   onBusquedaChange(val: string): void {
     this.busqueda.set(val);

@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
@@ -13,7 +14,7 @@ import {
   extraerMensajeError,
 } from '../../core/models/biblioteca.models';
 import { CatalogoApiService } from '../../core/services/catalogo-api.service';
-import { obtenerAutoresTexto } from '../../shared/utils/catalogo.helpers';
+import { obtenerAutoresTexto, paginarLista } from '../../shared/utils/catalogo.helpers';
 import {
   CrearLibroDialogComponent,
   CrearLibroDialogResult,
@@ -41,11 +42,13 @@ const TRANSICIONES_ESTADO: Record<string, string[]> = {
   selector: 'app-gestion-catalogo',
   imports: [FormsModule, MatTableModule, MatPaginatorModule],
   templateUrl: './gestion-catalogo.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class GestionCatalogoComponent implements OnInit {
   private readonly catalogoApi = inject(CatalogoApiService);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly libros = signal<LibroCatalogoDto[]>([]);
   readonly autores = signal<AutorDto[]>([]);
@@ -109,10 +112,9 @@ export class GestionCatalogoComponent implements OnInit {
     return out;
   });
 
-  readonly paginadas = computed(() => {
-    const start = this.pageIndex() * this.pageSize();
-    return this.filas().slice(start, start + this.pageSize());
-  });
+  readonly paginadas = computed(() =>
+    paginarLista(this.filas(), this.pageIndex(), this.pageSize()),
+  );
 
   readonly edicionesPlanas = computed(() =>
     this.libros().flatMap((l) =>
@@ -131,7 +133,9 @@ export class GestionCatalogoComponent implements OnInit {
       autores: this.catalogoApi.listarAutores(),
       editoriales: this.catalogoApi.listarEditoriales(),
       facultades: this.catalogoApi.listarFacultades(),
-    }).subscribe({
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: ({ libros, autores, editoriales, facultades }) => {
         this.libros.set(libros);
         this.autores.set(autores);
@@ -174,7 +178,10 @@ export class GestionCatalogoComponent implements OnInit {
       maxWidth: '95vw',
     });
 
-    ref.afterClosed().subscribe((res) => {
+    ref
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((res) => {
       if (res?.irAAutores) {
         this.router.navigate(['/encargado/autores-editoriales']);
         return;
@@ -205,7 +212,10 @@ export class GestionCatalogoComponent implements OnInit {
 
     this.procesando.set(true);
     this.feedbackError.set('');
-    this.catalogoApi.actualizarLibro(edit.idLibro, titulo).subscribe({
+    this.catalogoApi
+      .actualizarLibro(edit.idLibro, titulo)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: () => {
         this.procesando.set(false);
         this.feedbackExito.set(`Título actualizado a '${titulo}'.`);
@@ -224,7 +234,10 @@ export class GestionCatalogoComponent implements OnInit {
     this.feedbackExito.set('');
     this.feedbackError.set('');
 
-    this.catalogoApi.cambiarEstadoEjemplar(row.isbn, row.numeroCopia, nuevoEstado).subscribe({
+    this.catalogoApi
+      .cambiarEstadoEjemplar(row.isbn, row.numeroCopia, nuevoEstado)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: () => {
         this.procesando.set(false);
         this.feedbackExito.set(
@@ -258,6 +271,7 @@ export class GestionCatalogoComponent implements OnInit {
         idEditorial: Number(this.edIdEditorial),
         idLibro: Number(this.edIdLibro),
       })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.procesando.set(false);
@@ -290,6 +304,7 @@ export class GestionCatalogoComponent implements OnInit {
         numeroCopia: Number(this.ejNumeroCopia),
         idFacultad: Number(this.ejIdFacultad),
       })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.procesando.set(false);

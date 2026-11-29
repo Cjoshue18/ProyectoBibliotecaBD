@@ -1,4 +1,5 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import {
   MAT_DIALOG_DATA,
@@ -28,6 +29,7 @@ export interface CrearLibroDialogResult {
   imports: [FormsModule, MatDialogModule, MatIconModule],
   templateUrl: './crear-libro-dialog.component.html',
   styleUrl: './crear-libro-dialog.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CrearLibroDialogComponent {
   readonly data = inject<CrearLibroDialogData>(MAT_DIALOG_DATA);
@@ -36,6 +38,7 @@ export class CrearLibroDialogComponent {
   );
   private readonly dialog = inject(MatDialog);
   private readonly catalogoApi = inject(CatalogoApiService);
+  private readonly destroyRef = inject(DestroyRef);
 
   titulo = '';
   readonly idsAutores = signal<number[]>([]);
@@ -63,7 +66,10 @@ export class CrearLibroDialogComponent {
       maxWidth: '95vw',
     });
 
-    ref.afterClosed().subscribe((res) => {
+    ref
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((res) => {
       if (!res) return;
       this.idsAutores.set(res.seleccionadosIds);
       if (res.irACrearAutor) {
@@ -82,7 +88,10 @@ export class CrearLibroDialogComponent {
 
     this.guardando.set(true);
     this.errorMensaje.set('');
-    this.catalogoApi.crearLibro(tit, ids).subscribe({
+    this.catalogoApi
+      .crearLibro(tit, ids)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: () => {
         this.guardando.set(false);
         this.dialogRef.close({ creado: true });

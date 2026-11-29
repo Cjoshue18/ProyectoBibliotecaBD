@@ -8,7 +8,7 @@
   </div>
 
   @if (errorMensaje()) {
-    <div class="alert-box alert-err">{{ errorMensaje() }}</div>
+    <div class="alert-box alert-err" role="alert">{{ errorMensaje() }}</div>
   }
 
   <div class="urp-field">
@@ -23,7 +23,7 @@
   </div>
 
   <div class="urp-field">
-    <label>Autores (Matchcode SAP)</label>
+    <span id="autoresMatchcodeLabel" class="urp-label">Autores (Matchcode SAP)</span>
     <div class="matchcode-row">
       <div class="matchcode-display">
         @for (a of autoresSeleccionados(); track a.idAutor) {
@@ -32,7 +32,12 @@
           <span>Ningún autor seleccionado</span>
         }
       </div>
-      <button type="button" class="matchcode-btn" (click)="abrirMatchcodeAutores()">
+      <button
+        type="button"
+        class="matchcode-btn"
+        aria-labelledby="autoresMatchcodeLabel"
+        (click)="abrirMatchcodeAutores()"
+      >
         <mat-icon>search</mat-icon>
         <span>Elegir</span>
       </button>
