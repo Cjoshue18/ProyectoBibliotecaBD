@@ -268,4 +268,68 @@ public class CatalogoService
         ejemplar.IdFacultad = req.IdFacultad;
         await _db.SaveChangesAsync(ct);
     }
+
+    public async Task ActualizarFacultadAsync(int idFacultad, GuardarFacultadRequest req, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        var nombre = LectorValidaciones.ValidarTextoObligatorio(req.NombreFacultad, nameof(req.NombreFacultad));
+        var entity = await _db.Facultades.FindAsync([idFacultad], ct)
+            ?? throw new NotFoundException($"No existe la facultad {idFacultad}.");
+
+        entity.NombreFacultad = nombre;
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task ActualizarEditorialAsync(int idEditorial, GuardarEditorialRequest req, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        var nombre = LectorValidaciones.ValidarTextoObligatorio(req.NombreEditorial, nameof(req.NombreEditorial));
+        var paisOrigen = LectorValidaciones.ValidarTextoObligatorio(req.PaisOrigen, nameof(req.PaisOrigen));
+        var entity = await _db.Editoriales.FindAsync([idEditorial], ct)
+            ?? throw new NotFoundException($"No existe la editorial {idEditorial}.");
+
+        if (await _db.Editoriales.AnyAsync(e => e.NombreEditorial == nombre && e.IdEditorial != idEditorial, ct))
+            throw new ConflictException($"Ya existe una editorial llamada '{nombre}'.");
+
+        entity.NombreEditorial = nombre;
+        entity.PaisOrigen = paisOrigen;
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task ActualizarAutorAsync(int idAutor, GuardarAutorRequest req, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        var nombre = LectorValidaciones.ValidarTextoObligatorio(req.NombreAutor, nameof(req.NombreAutor));
+        var entity = await _db.Autores.FindAsync([idAutor], ct)
+            ?? throw new NotFoundException($"No existe el autor {idAutor}.");
+
+        entity.NombreAutor = nombre;
+        await _db.SaveChangesAsync(ct);
+    }
+
+    public async Task ActualizarEdicionAsync(string isbn, ActualizarEdicionRequest req, CancellationToken ct = default)
+    {
+        ArgumentNullException.ThrowIfNull(req);
+
+        var isbnNormalizado = LectorValidaciones.ValidarTextoObligatorio(isbn, nameof(isbn));
+        if (req.NumeroEdicion < 1)
+            throw new ReglaNegocioException("El número de edición debe ser mayor o igual a 1.");
+
+        var anioActual = RelojPeru.Ahora().Year;
+        if (req.AnioPublicacion < 1900 || req.AnioPublicacion > anioActual)
+            throw new ReglaNegocioException($"El año de publicación debe estar entre 1900 y {anioActual}.");
+
+        var entity = await _db.Ediciones.FindAsync([isbnNormalizado], ct)
+            ?? throw new NotFoundException($"No existe la edición con ISBN '{isbnNormalizado}'.");
+        if (!await _db.Editoriales.AnyAsync(e => e.IdEditorial == req.IdEditorial, ct))
+            throw new NotFoundException($"No existe la editorial {req.IdEditorial}.");
+
+        entity.NumeroEdicion = req.NumeroEdicion;
+        entity.AnioPublicacion = req.AnioPublicacion;
+        entity.IdEditorial = req.IdEditorial;
+        await _db.SaveChangesAsync(ct);
+    }
 }
