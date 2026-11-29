@@ -38,26 +38,6 @@
     Registrar Editorial
   </button>
 
-  @if (editando(); as edit) {
-    <form class="subpanel-divider" (ngSubmit)="guardarEdicion()">
-      <div class="kicker-caps kicker-spaced-sm">Editar Editorial #{{ edit.idEditorial }}</div>
-      <div class="form-grid">
-        <div class="urp-field">
-          <label for="editEdNom">Nombre</label>
-          <input id="editEdNom" class="urp-input" name="editEdNombre" type="text" [(ngModel)]="editNombre" />
-        </div>
-        <div class="urp-field">
-          <label for="editEdPais">País</label>
-          <input id="editEdPais" class="urp-input" name="editEdPais" type="text" [(ngModel)]="editPais" />
-        </div>
-      </div>
-      <div class="inline-actions">
-        <button type="submit" class="btn-primary-urp" [disabled]="procesando()">Guardar</button>
-        <button type="button" class="btn-secondary-urp" (click)="editando.set(null)">Cancelar</button>
-      </div>
-    </form>
-  }
-
   <div class="urp-field">
     <label for="encSearchEditoriales">Buscar editorial</label>
     <input
@@ -87,7 +67,7 @@
       <ng-container matColumnDef="accion">
         <th mat-header-cell *matHeaderCellDef>Acciones</th>
         <td mat-cell *matCellDef="let ed">
-          <button type="button" class="btn-icon-urp" title="Editar editorial" aria-label="Editar editorial" (click)="iniciarEdicion(ed)">
+          <button type="button" class="btn-icon-urp" title="Editar editorial" aria-label="Editar editorial" (click)="abrirEdicion(ed)">
             <img src="assets/icons/edit.svg" alt="" />
           </button>
         </td>

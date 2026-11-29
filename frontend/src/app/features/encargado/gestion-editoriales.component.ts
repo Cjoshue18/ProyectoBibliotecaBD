@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { EditorialDto, extraerMensajeError } from '../../core/models/biblioteca.models';
 import { CatalogoApiService } from '../../core/services/catalogo-api.service';
 import { paginarLista } from '../../shared/utils/catalogo.helpers';
+import { EditarSimpleDialogComponent, EditarSimpleDialogResult } from './editar-simple-dialog.component';
 
 @Component({
   selector: 'app-gestion-editoriales',
@@ -15,6 +17,7 @@ import { paginarLista } from '../../shared/utils/catalogo.helpers';
 })
 export class GestionEditorialesComponent implements OnInit {
   private readonly catalogoApi = inject(CatalogoApiService);
+  private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly editoriales = signal<EditorialDto[]>([]);
@@ -22,9 +25,6 @@ export class GestionEditorialesComponent implements OnInit {
   readonly nuevaEdPais = signal('');
   readonly filtroEditoriales = signal('');
   readonly pageIndex = signal(0);
-  readonly editando = signal<EditorialDto | null>(null);
-  editNombre = '';
-  editPais = '';
 
   readonly procesando = signal(false);
   readonly feedbackExito = signal('');
@@ -82,37 +82,38 @@ export class GestionEditorialesComponent implements OnInit {
       });
   }
 
-  iniciarEdicion(ed: EditorialDto): void {
-    this.editando.set(ed);
-    this.editNombre = ed.nombreEditorial;
-    this.editPais = ed.paisOrigen;
+  abrirEdicion(ed: EditorialDto): void {
     this.feedbackExito.set('');
     this.feedbackError.set('');
-  }
-
-  guardarEdicion(): void {
-    const ed = this.editando();
-    const nom = this.editNombre.trim();
-    const pais = this.editPais.trim();
-    if (!ed || !nom || !pais) {
-      this.feedbackError.set('Completa nombre y país de la editorial.');
-      return;
-    }
-    this.procesando.set(true);
-    this.catalogoApi
-      .actualizarEditorial(ed.idEditorial, nom, pais)
+    this.dialog
+      .open<EditarSimpleDialogComponent, unknown, EditarSimpleDialogResult>(EditarSimpleDialogComponent, {
+        data: {
+          titulo: `Editar Editorial #${ed.idEditorial}`,
+          campo1Label: 'Nombre Editorial',
+          campo1Valor: ed.nombreEditorial,
+          campo2Label: 'País de Origen',
+          campo2Valor: ed.paisOrigen,
+        },
+      })
+      .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.procesando.set(false);
-          this.feedbackExito.set(`Editorial '${nom}' actualizada.`);
-          this.editando.set(null);
-          this.cargar();
-        },
-        error: (err) => {
-          this.procesando.set(false);
-          this.feedbackError.set(extraerMensajeError(err));
-        },
+      .subscribe((res) => {
+        if (!res) return;
+        this.procesando.set(true);
+        this.catalogoApi
+          .actualizarEditorial(ed.idEditorial, res.campo1, res.campo2 ?? '')
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: () => {
+              this.procesando.set(false);
+              this.feedbackExito.set(`Editorial '${res.campo1}' actualizada.`);
+              this.cargar();
+            },
+            error: (err) => {
+              this.procesando.set(false);
+              this.feedbackError.set(extraerMensajeError(err));
+            },
+          });
       });
   }
 

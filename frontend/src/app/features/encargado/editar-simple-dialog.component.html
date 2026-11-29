@@ -1,0 +1,29 @@
+<div class="card-flat" style="margin-bottom: 0; min-width: min(90vw, 440px);">
+  <div class="card-header-row">
+    <h2 class="section-serif heading-flush">{{ data.titulo }}</h2>
+    <button type="button" class="btn-secondary-urp" mat-dialog-close>Cerrar</button>
+  </div>
+
+  @if (error) {
+    <div class="alert-box alert-err" role="alert">{{ error }}</div>
+  }
+
+  <form (ngSubmit)="guardar()">
+    <div class="urp-field">
+      <label for="simpleCampo1">{{ data.campo1Label }}</label>
+      <input id="simpleCampo1" name="campo1" class="urp-input" type="text" [(ngModel)]="campo1" />
+    </div>
+
+    @if (data.campo2Label) {
+      <div class="urp-field">
+        <label for="simpleCampo2">{{ data.campo2Label }}</label>
+        <input id="simpleCampo2" name="campo2" class="urp-input" type="text" [(ngModel)]="campo2" />
+      </div>
+    }
+
+    <div class="inline-actions">
+      <button type="submit" class="btn-primary-urp">Guardar Cambios</button>
+      <button type="button" class="btn-secondary-urp" mat-dialog-close>Cancelar</button>
+    </div>
+  </form>
+</div>

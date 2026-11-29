@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { MatTableModule } from '@angular/material/table';
 import { FacultadDto, extraerMensajeError } from '../../core/models/biblioteca.models';
 import { CatalogoApiService } from '../../core/services/catalogo-api.service';
+import { EditarSimpleDialogComponent, EditarSimpleDialogResult } from './editar-simple-dialog.component';
 
 @Component({
   selector: 'app-gestion-facultades',
@@ -13,12 +15,11 @@ import { CatalogoApiService } from '../../core/services/catalogo-api.service';
 })
 export class GestionFacultadesComponent implements OnInit {
   private readonly catalogoApi = inject(CatalogoApiService);
+  private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly facultades = signal<FacultadDto[]>([]);
   readonly nuevaFacultadNombre = signal('');
-  readonly editando = signal<FacultadDto | null>(null);
-  editNombre = '';
 
   readonly procesando = signal(false);
   readonly feedbackExito = signal('');
@@ -65,35 +66,36 @@ export class GestionFacultadesComponent implements OnInit {
       });
   }
 
-  iniciarEdicion(f: FacultadDto): void {
-    this.editando.set(f);
-    this.editNombre = f.nombreFacultad;
+  abrirEdicion(f: FacultadDto): void {
     this.feedbackExito.set('');
     this.feedbackError.set('');
-  }
-
-  guardarEdicion(): void {
-    const f = this.editando();
-    const nom = this.editNombre.trim();
-    if (!f || !nom) {
-      this.feedbackError.set('Ingresa un nombre válido para la facultad.');
-      return;
-    }
-    this.procesando.set(true);
-    this.catalogoApi
-      .actualizarFacultad(f.idFacultad, nom)
+    this.dialog
+      .open<EditarSimpleDialogComponent, unknown, EditarSimpleDialogResult>(EditarSimpleDialogComponent, {
+        data: {
+          titulo: `Editar Facultad #${f.idFacultad}`,
+          campo1Label: 'Nombre de Facultad',
+          campo1Valor: f.nombreFacultad,
+        },
+      })
+      .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.procesando.set(false);
-          this.feedbackExito.set(`Facultad actualizada a '${nom}'.`);
-          this.editando.set(null);
-          this.cargar();
-        },
-        error: (err) => {
-          this.procesando.set(false);
-          this.feedbackError.set(extraerMensajeError(err));
-        },
+      .subscribe((res) => {
+        if (!res) return;
+        this.procesando.set(true);
+        this.catalogoApi
+          .actualizarFacultad(f.idFacultad, res.campo1)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: () => {
+              this.procesando.set(false);
+              this.feedbackExito.set(`Facultad actualizada a '${res.campo1}'.`);
+              this.cargar();
+            },
+            error: (err) => {
+              this.procesando.set(false);
+              this.feedbackError.set(extraerMensajeError(err));
+            },
+          });
       });
   }
 }

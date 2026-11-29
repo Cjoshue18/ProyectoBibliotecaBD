@@ -27,17 +27,6 @@
     Registrar Autor
   </button>
 
-  @if (editando(); as edit) {
-    <form class="alert-box alert-spaced" (ngSubmit)="guardarEdicion()">
-      <div class="kicker-caps kicker-spaced-sm">Editar Autor #{{ edit.idAutor }}</div>
-      <div class="inline-actions">
-        <input class="urp-input input-flex" name="editAutorNombre" type="text" [(ngModel)]="editNombre" />
-        <button type="submit" class="btn-primary-urp" [disabled]="procesando()">Guardar</button>
-        <button type="button" class="btn-secondary-urp" (click)="editando.set(null)">Cancelar</button>
-      </div>
-    </form>
-  }
-
   <div class="urp-field">
     <label for="encSearchAutores">Buscar autor</label>
     <input
@@ -63,7 +52,7 @@
       <ng-container matColumnDef="accion">
         <th mat-header-cell *matHeaderCellDef>Acciones</th>
         <td mat-cell *matCellDef="let a">
-          <button type="button" class="btn-icon-urp" title="Editar autor" aria-label="Editar autor" (click)="iniciarEdicion(a)">
+          <button type="button" class="btn-icon-urp" title="Editar autor" aria-label="Editar autor" (click)="abrirEdicion(a)">
             <img src="assets/icons/edit.svg" alt="" />
           </button>
         </td>
