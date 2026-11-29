@@ -1,3 +1,4 @@
+using Biblioteca.Application.Domain;
 using Biblioteca.Application.Domain.EstadosEjemplar;
 using Biblioteca.Application.DTOs.Catalogo;
 using Biblioteca.Application.Exceptions;
@@ -11,7 +12,11 @@ public class CatalogoService
 {
     private readonly BibliotecaDbContext _db;
 
-    public CatalogoService(BibliotecaDbContext db) => _db = db;
+    public CatalogoService(BibliotecaDbContext db)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        _db = db;
+    }
 
     public async Task<IReadOnlyList<FacultadDto>> ListarFacultadesAsync(CancellationToken ct = default) =>
         await _db.Facultades.AsNoTracking()
@@ -21,7 +26,10 @@ public class CatalogoService
 
     public async Task<FacultadDto> CrearFacultadAsync(GuardarFacultadRequest req, CancellationToken ct = default)
     {
-        var entity = new Facultad { NombreFacultad = req.NombreFacultad.Trim() };
+        ArgumentNullException.ThrowIfNull(req);
+
+        var nombre = LectorValidaciones.ValidarTextoObligatorio(req.NombreFacultad, nameof(req.NombreFacultad));
+        var entity = new Facultad { NombreFacultad = nombre };
         _db.Facultades.Add(entity);
         await _db.SaveChangesAsync(ct);
         return new FacultadDto(entity.IdFacultad, entity.NombreFacultad);
@@ -35,11 +43,14 @@ public class CatalogoService
 
     public async Task<EditorialDto> CrearEditorialAsync(GuardarEditorialRequest req, CancellationToken ct = default)
     {
-        var nombre = req.NombreEditorial.Trim();
+        ArgumentNullException.ThrowIfNull(req);
+
+        var nombre = LectorValidaciones.ValidarTextoObligatorio(req.NombreEditorial, nameof(req.NombreEditorial));
+        var paisOrigen = LectorValidaciones.ValidarTextoObligatorio(req.PaisOrigen, nameof(req.PaisOrigen));
         if (await _db.Editoriales.AnyAsync(e => e.NombreEditorial == nombre, ct))
             throw new ConflictException($"Ya existe una editorial llamada '{nombre}'.");
 
-        var entity = new Editorial { NombreEditorial = nombre, PaisOrigen = req.PaisOrigen.Trim() };
+        var entity = new Editorial { NombreEditorial = nombre, PaisOrigen = paisOrigen };
         _db.Editoriales.Add(entity);
         await _db.SaveChangesAsync(ct);
         return new EditorialDto(entity.IdEditorial, entity.NombreEditorial, entity.PaisOrigen);
@@ -53,7 +64,10 @@ public class CatalogoService
 
     public async Task<AutorDto> CrearAutorAsync(GuardarAutorRequest req, CancellationToken ct = default)
     {
-        var entity = new Autor { NombreAutor = req.NombreAutor.Trim() };
+        ArgumentNullException.ThrowIfNull(req);
+
+        var nombre = LectorValidaciones.ValidarTextoObligatorio(req.NombreAutor, nameof(req.NombreAutor));
+        var entity = new Autor { NombreAutor = nombre };
         _db.Autores.Add(entity);
         await _db.SaveChangesAsync(ct);
         return new AutorDto(entity.IdAutor, entity.NombreAutor);
@@ -132,12 +146,18 @@ public class CatalogoService
 
     public async Task<int> CrearLibroAsync(CrearLibroRequest req, CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(req);
+
+        var titulo = LectorValidaciones.ValidarTextoObligatorio(req.Titulo, nameof(req.Titulo));
+        if (req.IdsAutores is null || req.IdsAutores.Count == 0)
+            throw new ReglaNegocioException("El libro debe tener al menos un autor.");
+
         var idsUnicos = req.IdsAutores.Distinct().ToList();
         var autoresExistentes = await _db.Autores.CountAsync(a => idsUnicos.Contains(a.IdAutor), ct);
         if (autoresExistentes != idsUnicos.Count)
             throw new NotFoundException("Uno o más autores indicados no existen.");
 
-        var libro = new Libro { Titulo = req.Titulo.Trim() };
+        var libro = new Libro { Titulo = titulo };
         foreach (var idAutor in idsUnicos)
             libro.LibroAutores.Add(new LibroAutor { IdAutor = idAutor });
 
@@ -148,15 +168,27 @@ public class CatalogoService
 
     public async Task ActualizarLibroAsync(int idLibro, ActualizarLibroRequest req, CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(req);
+
+        var titulo = LectorValidaciones.ValidarTextoObligatorio(req.Titulo, nameof(req.Titulo));
         var libro = await _db.Libros.FindAsync([idLibro], ct)
             ?? throw new NotFoundException($"No existe el libro con id {idLibro}.");
-        libro.Titulo = req.Titulo.Trim();
+        libro.Titulo = titulo;
         await _db.SaveChangesAsync(ct);
     }
 
     public async Task CrearEdicionAsync(CrearEdicionRequest req, CancellationToken ct = default)
     {
-        var isbn = req.Isbn.Trim();
+        ArgumentNullException.ThrowIfNull(req);
+
+        var isbn = LectorValidaciones.ValidarTextoObligatorio(req.Isbn, nameof(req.Isbn));
+        if (req.NumeroEdicion < 1)
+            throw new ReglaNegocioException("El número de edición debe ser mayor o igual a 1.");
+
+        var anioActual = RelojPeru.Ahora().Year;
+        if (req.AnioPublicacion < 1900 || req.AnioPublicacion > anioActual)
+            throw new ReglaNegocioException($"El año de publicación debe estar entre 1900 y {anioActual}.");
+
         if (await _db.Ediciones.AnyAsync(e => e.Isbn == isbn, ct))
             throw new ConflictException($"Ya existe una edición con ISBN '{isbn}'.");
         if (!await _db.Libros.AnyAsync(l => l.IdLibro == req.IdLibro, ct))
@@ -177,7 +209,12 @@ public class CatalogoService
 
     public async Task CrearEjemplarAsync(CrearEjemplarRequest req, CancellationToken ct = default)
     {
-        var isbn = req.Isbn.Trim();
+        ArgumentNullException.ThrowIfNull(req);
+
+        var isbn = LectorValidaciones.ValidarTextoObligatorio(req.Isbn, nameof(req.Isbn));
+        if (req.NumeroCopia < 1)
+            throw new ReglaNegocioException("El número de copia debe ser mayor o igual a 1.");
+
         if (!await _db.Ediciones.AnyAsync(e => e.Isbn == isbn, ct))
             throw new NotFoundException($"No existe la edición con ISBN '{isbn}'.");
         if (!await _db.Facultades.AnyAsync(f => f.IdFacultad == req.IdFacultad, ct))
@@ -197,11 +234,18 @@ public class CatalogoService
 
     public async Task<string> CambiarEstadoEjemplarAsync(string isbn, short numeroCopia, CambiarEstadoEjemplarRequest req, CancellationToken ct = default)
     {
-        var ejemplar = await _db.Ejemplares.FindAsync([isbn, numeroCopia], ct)
-            ?? throw new NotFoundException($"No existe el ejemplar {isbn} copia #{numeroCopia}.");
+        ArgumentNullException.ThrowIfNull(req);
+
+        var isbnNormalizado = LectorValidaciones.ValidarTextoObligatorio(isbn, nameof(isbn));
+        if (numeroCopia < 1)
+            throw new ReglaNegocioException("El número de copia debe ser mayor o igual a 1.");
+
+        var nuevoEstadoSolicitado = LectorValidaciones.ValidarTextoObligatorio(req.NuevoEstado, nameof(req.NuevoEstado));
+        var ejemplar = await _db.Ejemplares.FindAsync([isbnNormalizado, numeroCopia], ct)
+            ?? throw new NotFoundException($"No existe el ejemplar {isbnNormalizado} copia #{numeroCopia}.");
 
         var estadoActual = EstadoEjemplarFactory.Crear(ejemplar.TipoEstadoFisico);
-        var nuevoEstado = estadoActual.TransicionarA(req.NuevoEstado.Trim());
+        var nuevoEstado = estadoActual.TransicionarA(nuevoEstadoSolicitado);
 
         ejemplar.TipoEstadoFisico = nuevoEstado.Nombre;
         await _db.SaveChangesAsync(ct);
@@ -210,8 +254,14 @@ public class CatalogoService
 
     public async Task TrasladarEjemplarAsync(string isbn, short numeroCopia, TrasladarEjemplarRequest req, CancellationToken ct = default)
     {
-        var ejemplar = await _db.Ejemplares.FindAsync([isbn, numeroCopia], ct)
-            ?? throw new NotFoundException($"No existe el ejemplar {isbn} copia #{numeroCopia}.");
+        ArgumentNullException.ThrowIfNull(req);
+
+        var isbnNormalizado = LectorValidaciones.ValidarTextoObligatorio(isbn, nameof(isbn));
+        if (numeroCopia < 1)
+            throw new ReglaNegocioException("El número de copia debe ser mayor o igual a 1.");
+
+        var ejemplar = await _db.Ejemplares.FindAsync([isbnNormalizado, numeroCopia], ct)
+            ?? throw new NotFoundException($"No existe el ejemplar {isbnNormalizado} copia #{numeroCopia}.");
         if (!await _db.Facultades.AnyAsync(f => f.IdFacultad == req.IdFacultad, ct))
             throw new NotFoundException($"No existe la facultad {req.IdFacultad}.");
 

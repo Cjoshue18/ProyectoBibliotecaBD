@@ -11,7 +11,11 @@ public class LectorService
 {
     private readonly BibliotecaDbContext _db;
 
-    public LectorService(BibliotecaDbContext db) => _db = db;
+    public LectorService(BibliotecaDbContext db)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        _db = db;
+    }
 
     public async Task<IReadOnlyList<LectorResumenDto>> ListarAsync(string? q, CancellationToken ct = default)
     {
@@ -41,17 +45,27 @@ public class LectorService
 
     public async Task<int> RegistrarAlumnoAsync(RegistrarAlumnoRequest req, CancellationToken ct = default)
     {
-        LectorValidaciones.ValidarDocumento(req.TipoDoc.Trim(), req.NumeroDoc.Trim());
-        LectorValidaciones.ValidarCorreoInstitucional(req.CorreoInstitucional.Trim());
-        LectorValidaciones.ValidarCodigoAlumno(req.CodigoAlumno.Trim());
-        await ValidarUnicidadYFacultadAsync(req.TipoDoc.Trim(), req.NumeroDoc.Trim(), req.CorreoInstitucional.Trim(), req.IdFacultad, ct);
+        ArgumentNullException.ThrowIfNull(req);
 
-        if (await _db.Alumnos.AnyAsync(a => a.CodigoAlumno == req.CodigoAlumno.Trim(), ct))
-            throw new ConflictException($"Ya existe un alumno con código '{req.CodigoAlumno}'.");
+        var tipoDoc = LectorValidaciones.ValidarTextoObligatorio(req.TipoDoc, nameof(req.TipoDoc));
+        var numeroDoc = LectorValidaciones.ValidarTextoObligatorio(req.NumeroDoc, nameof(req.NumeroDoc));
+        var nombres = LectorValidaciones.ValidarTextoObligatorio(req.Nombres, nameof(req.Nombres));
+        var apellidoPaterno = LectorValidaciones.ValidarTextoObligatorio(req.ApellidoPaterno, nameof(req.ApellidoPaterno));
+        var correo = LectorValidaciones.ValidarTextoObligatorio(req.CorreoInstitucional, nameof(req.CorreoInstitucional)).ToLowerInvariant();
+        var codigoAlumno = LectorValidaciones.ValidarTextoObligatorio(req.CodigoAlumno, nameof(req.CodigoAlumno));
 
-        var lector = CrearEntidadLector(req.TipoDoc, req.NumeroDoc, req.Nombres, req.ApellidoPaterno, req.ApellidoMaterno,
-            req.CorreoInstitucional, req.Telefono, req.Direccion, "Alumno", req.IdFacultad);
-        lector.Alumno = new Alumno { CodigoAlumno = req.CodigoAlumno.Trim(), Ciclo = req.Ciclo };
+        LectorValidaciones.ValidarDocumento(tipoDoc, numeroDoc);
+        LectorValidaciones.ValidarCorreoInstitucional(correo);
+        LectorValidaciones.ValidarCodigoAlumno(codigoAlumno);
+        LectorValidaciones.ValidarCiclo(req.Ciclo);
+        await ValidarUnicidadYFacultadAsync(tipoDoc, numeroDoc, correo, req.IdFacultad, ct);
+
+        if (await _db.Alumnos.AnyAsync(a => a.CodigoAlumno == codigoAlumno, ct))
+            throw new ConflictException($"Ya existe un alumno con código '{codigoAlumno}'.");
+
+        var lector = CrearEntidadLector(tipoDoc, numeroDoc, nombres, apellidoPaterno, req.ApellidoMaterno,
+            correo, req.Telefono, req.Direccion, "Alumno", req.IdFacultad);
+        lector.Alumno = new Alumno { CodigoAlumno = codigoAlumno, Ciclo = req.Ciclo };
 
         _db.Lectores.Add(lector);
         await _db.SaveChangesAsync(ct);
@@ -60,14 +74,23 @@ public class LectorService
 
     public async Task<int> RegistrarDocenteAsync(RegistrarDocenteRequest req, CancellationToken ct = default)
     {
-        LectorValidaciones.ValidarDocumento(req.TipoDoc.Trim(), req.NumeroDoc.Trim());
-        LectorValidaciones.ValidarCorreoInstitucional(req.CorreoInstitucional.Trim());
-        LectorValidaciones.ValidarCategoriaDocente(req.CategoriaDocente.Trim());
-        await ValidarUnicidadYFacultadAsync(req.TipoDoc.Trim(), req.NumeroDoc.Trim(), req.CorreoInstitucional.Trim(), req.IdFacultad, ct);
+        ArgumentNullException.ThrowIfNull(req);
 
-        var lector = CrearEntidadLector(req.TipoDoc, req.NumeroDoc, req.Nombres, req.ApellidoPaterno, req.ApellidoMaterno,
-            req.CorreoInstitucional, req.Telefono, req.Direccion, "Docente", req.IdFacultad);
-        lector.Docente = new Docente { CategoriaDocente = req.CategoriaDocente.Trim() };
+        var tipoDoc = LectorValidaciones.ValidarTextoObligatorio(req.TipoDoc, nameof(req.TipoDoc));
+        var numeroDoc = LectorValidaciones.ValidarTextoObligatorio(req.NumeroDoc, nameof(req.NumeroDoc));
+        var nombres = LectorValidaciones.ValidarTextoObligatorio(req.Nombres, nameof(req.Nombres));
+        var apellidoPaterno = LectorValidaciones.ValidarTextoObligatorio(req.ApellidoPaterno, nameof(req.ApellidoPaterno));
+        var correo = LectorValidaciones.ValidarTextoObligatorio(req.CorreoInstitucional, nameof(req.CorreoInstitucional)).ToLowerInvariant();
+        var categoriaDocente = LectorValidaciones.ValidarTextoObligatorio(req.CategoriaDocente, nameof(req.CategoriaDocente));
+
+        LectorValidaciones.ValidarDocumento(tipoDoc, numeroDoc);
+        LectorValidaciones.ValidarCorreoInstitucional(correo);
+        LectorValidaciones.ValidarCategoriaDocente(categoriaDocente);
+        await ValidarUnicidadYFacultadAsync(tipoDoc, numeroDoc, correo, req.IdFacultad, ct);
+
+        var lector = CrearEntidadLector(tipoDoc, numeroDoc, nombres, apellidoPaterno, req.ApellidoMaterno,
+            correo, req.Telefono, req.Direccion, "Docente", req.IdFacultad);
+        lector.Docente = new Docente { CategoriaDocente = categoriaDocente };
 
         _db.Lectores.Add(lector);
         await _db.SaveChangesAsync(ct);
@@ -76,6 +99,8 @@ public class LectorService
 
     public async Task ActualizarAsync(int idLector, ActualizarLectorRequest req, CancellationToken ct = default)
     {
+        ArgumentNullException.ThrowIfNull(req);
+
         var lector = await _db.Lectores.Include(l => l.Alumno).Include(l => l.Docente)
             .FirstOrDefaultAsync(l => l.IdLector == idLector, ct)
             ?? throw new NotFoundException($"No existe el lector {idLector}.");
@@ -84,12 +109,16 @@ public class LectorService
         lector.Direccion = req.Direccion?.Trim();
 
         if (lector.TipoLector == "Alumno" && req.Ciclo.HasValue && lector.Alumno is not null)
+        {
+            LectorValidaciones.ValidarCiclo(req.Ciclo.Value);
             lector.Alumno.Ciclo = req.Ciclo.Value;
+        }
 
         if (lector.TipoLector == "Docente" && !string.IsNullOrWhiteSpace(req.CategoriaDocente) && lector.Docente is not null)
         {
-            LectorValidaciones.ValidarCategoriaDocente(req.CategoriaDocente.Trim());
-            lector.Docente.CategoriaDocente = req.CategoriaDocente.Trim();
+            var categoria = req.CategoriaDocente.Trim();
+            LectorValidaciones.ValidarCategoriaDocente(categoria);
+            lector.Docente.CategoriaDocente = categoria;
         }
 
         await _db.SaveChangesAsync(ct);
@@ -97,7 +126,9 @@ public class LectorService
 
     public async Task CambiarEstadoAsync(int idLector, CambiarEstadoLectorRequest req, CancellationToken ct = default)
     {
-        var estado = req.NuevoEstado.Trim();
+        ArgumentNullException.ThrowIfNull(req);
+
+        var estado = (req.NuevoEstado ?? string.Empty).Trim();
         if (estado is not ("Activo" or "Inactivo"))
             throw new ReglaNegocioException("Solo se puede cambiar manualmente el estado a 'Activo' o 'Inactivo'.");
 
