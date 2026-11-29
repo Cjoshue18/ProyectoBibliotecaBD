@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { AppConfigService } from './app-config.service';
 import { LectorResumenDto } from '../models/biblioteca.models';
 
 export interface RegistrarAlumnoPayload {
@@ -34,7 +34,11 @@ export interface RegistrarDocentePayload {
 @Injectable({ providedIn: 'root' })
 export class LectorApiService {
   private readonly http = inject(HttpClient);
-  private readonly base = `${environment.apiUrl}/lectores`;
+  private readonly config = inject(AppConfigService);
+
+  private get base(): string {
+    return `${this.config.apiUrl}/lectores`;
+  }
 
   listar(q?: string): Observable<LectorResumenDto[]> {
     let params = new HttpParams();

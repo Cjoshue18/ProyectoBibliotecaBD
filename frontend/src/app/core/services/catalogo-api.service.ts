@@ -1,13 +1,17 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { AppConfigService } from './app-config.service';
 import { AutorDto, EditorialDto, FacultadDto, LibroCatalogoDto } from '../models/biblioteca.models';
 
 @Injectable({ providedIn: 'root' })
 export class CatalogoApiService {
   private readonly http = inject(HttpClient);
-  private readonly base = `${environment.apiUrl}/catalogo`;
+  private readonly config = inject(AppConfigService);
+
+  private get base(): string {
+    return `${this.config.apiUrl}/catalogo`;
+  }
 
   listarFacultades(): Observable<FacultadDto[]> {
     return this.http.get<FacultadDto[]>(`${this.base}/facultades`);

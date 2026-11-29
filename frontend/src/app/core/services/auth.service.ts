@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { AppConfigService } from './app-config.service';
 import { AuthSessionDto, EjemplarSeleccionado } from '../models/biblioteca.models';
 
 const STORAGE_KEY = 'biblioteca_urp_session';
@@ -9,6 +9,7 @@ const STORAGE_KEY = 'biblioteca_urp_session';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly config = inject(AppConfigService);
   private readonly sessionSignal = signal<AuthSessionDto | null>(this.cargarSesion());
   private readonly pendientePrestarSignal = signal<EjemplarSeleccionado | null>(null);
 
@@ -22,13 +23,13 @@ export class AuthService {
 
   loginLector(usuario: string, clave: string): Observable<AuthSessionDto> {
     return this.http
-      .post<AuthSessionDto>(`${environment.apiUrl}/auth/login-lector`, { usuario, clave })
+      .post<AuthSessionDto>(`${this.config.apiUrl}/auth/login-lector`, { usuario, clave })
       .pipe(tap((s) => this.guardarSesion(s)));
   }
 
   loginEncargado(password: string): Observable<AuthSessionDto> {
     return this.http
-      .post<AuthSessionDto>(`${environment.apiUrl}/auth/login-encargado`, { password })
+      .post<AuthSessionDto>(`${this.config.apiUrl}/auth/login-encargado`, { password })
       .pipe(tap((s) => this.guardarSesion(s)));
   }
 

@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { environment } from '../../../environments/environment';
+import { AppConfigService } from './app-config.service';
 import {
   DeudaDetalleDto,
   DevolucionResultadoDto,
@@ -12,7 +12,11 @@ import {
 @Injectable({ providedIn: 'root' })
 export class CirculacionApiService {
   private readonly http = inject(HttpClient);
-  private readonly api = environment.apiUrl;
+  private readonly config = inject(AppConfigService);
+
+  private get api(): string {
+    return this.config.apiUrl;
+  }
 
   listarPrestamos(soloActivos?: boolean, idLector?: number): Observable<PrestamoDetalleDto[]> {
     let params = new HttpParams();
