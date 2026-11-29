@@ -127,41 +127,6 @@
     </div>
   }
 
-  @if (editandoLector(); as edit) {
-    <form class="subpanel-divider" (ngSubmit)="guardarEdicion()">
-      <div class="kicker-caps kicker-spaced">Editar Lector #{{ edit.idLector }} — {{ edit.nombreCompleto }}</div>
-      <div class="form-grid">
-        <div class="urp-field">
-          <label for="editTel">Teléfono</label>
-          <input id="editTel" name="editTelefono" class="urp-input" type="text" maxlength="15" [(ngModel)]="editTelefono" placeholder="Ej. 987654321" />
-        </div>
-        <div class="urp-field">
-          <label for="editDir">Dirección</label>
-          <input id="editDir" name="editDireccion" class="urp-input" type="text" maxlength="200" [(ngModel)]="editDireccion" placeholder="Ej. Av. Benavides 5440" />
-        </div>
-        @if (edit.tipoLector === 'Alumno') {
-          <div class="urp-field">
-            <label for="editCic">Ciclo (1-14)</label>
-            <input id="editCic" name="editCiclo" class="urp-input" type="number" min="1" max="14" [(ngModel)]="editCiclo" />
-          </div>
-        } @else {
-          <div class="urp-field">
-            <label for="editCat">Categoría Docente</label>
-            <select id="editCat" name="editCategoriaDocente" class="urp-input" [(ngModel)]="editCategoriaDocente">
-              <option value="Temporal">Temporal</option>
-              <option value="Principal">Principal</option>
-              <option value="Titular">Titular</option>
-            </select>
-          </div>
-        }
-      </div>
-      <div class="inline-actions">
-        <button type="submit" class="btn-primary-urp" [disabled]="procesando()">Guardar Cambios</button>
-        <button type="button" class="btn-secondary-urp" (click)="editandoLector.set(null)">Cancelar</button>
-      </div>
-    </form>
-  }
-
   <div class="form-grid">
     <div class="urp-field">
       <label for="encSearchLectores">Buscar lector por nombre, DNI o código</label>

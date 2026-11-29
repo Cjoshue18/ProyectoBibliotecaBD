@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -13,6 +14,7 @@ import {
 import { CatalogoApiService } from '../../core/services/catalogo-api.service';
 import { LectorApiService } from '../../core/services/lector-api.service';
 import { paginarLista } from '../../shared/utils/catalogo.helpers';
+import { EditarLectorDialogComponent } from './editar-lector-dialog.component';
 
 @Component({
   selector: 'app-lista-lectores',
@@ -23,6 +25,7 @@ import { paginarLista } from '../../shared/utils/catalogo.helpers';
 export class ListaLectoresComponent implements OnInit {
   private readonly lectorApi = inject(LectorApiService);
   private readonly catalogoApi = inject(CatalogoApiService);
+  private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly lectores = signal<LectorResumenDto[]>([]);
@@ -33,12 +36,6 @@ export class ListaLectoresComponent implements OnInit {
   readonly pageIndex = signal(0);
   readonly pageSize = signal(6);
   readonly mostrarRegistro = signal(false);
-  readonly editandoLector = signal<LectorResumenDto | null>(null);
-
-  editTelefono = '';
-  editDireccion = '';
-  editCiclo = 1;
-  editCategoriaDocente: 'Temporal' | 'Principal' | 'Titular' = 'Temporal';
 
   readonly cargando = signal(true);
   readonly procesando = signal(false);
@@ -245,44 +242,29 @@ export class ListaLectoresComponent implements OnInit {
   }
 
   iniciarEdicion(l: LectorResumenDto): void {
-    this.mostrarRegistro.set(false);
-    this.editandoLector.set(l);
-    this.editTelefono = l.telefono ?? '';
-    this.editDireccion = l.direccion ?? '';
-    this.editCiclo = l.ciclo ?? 1;
-    this.editCategoriaDocente =
-      (l.categoriaDocente as 'Temporal' | 'Principal' | 'Titular') || 'Temporal';
     this.feedbackExito.set('');
     this.feedbackError.set('');
-  }
-
-  guardarEdicion(): void {
-    const l = this.editandoLector();
-    if (!l) return;
-
-    this.procesando.set(true);
-    this.feedbackExito.set('');
-    this.feedbackError.set('');
-
-    this.lectorApi
-      .actualizar(l.idLector, {
-        telefono: this.editTelefono.trim() || null,
-        direccion: this.editDireccion.trim() || null,
-        ciclo: l.tipoLector === 'Alumno' ? Number(this.editCiclo) : null,
-        categoriaDocente: l.tipoLector === 'Docente' ? this.editCategoriaDocente : null,
-      })
+    this.dialog
+      .open(EditarLectorDialogComponent, { data: l })
+      .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.procesando.set(false);
-          this.feedbackExito.set(`Datos de ${l.nombreCompleto} actualizados.`);
-          this.editandoLector.set(null);
-          this.cargar();
-        },
-        error: (err) => {
-          this.procesando.set(false);
-          this.feedbackError.set(extraerMensajeError(err));
-        },
+      .subscribe((payload) => {
+        if (!payload) return;
+        this.procesando.set(true);
+        this.lectorApi
+          .actualizar(l.idLector, payload)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: () => {
+              this.procesando.set(false);
+              this.feedbackExito.set(`Datos de ${l.nombreCompleto} actualizados.`);
+              this.cargar();
+            },
+            error: (err) => {
+              this.procesando.set(false);
+              this.feedbackError.set(extraerMensajeError(err));
+            },
+          });
       });
   }
 }
