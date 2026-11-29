@@ -87,4 +87,62 @@ public class CirculacionReglasTests
     {
         Assert.Equal(15.00m, CalculadoraSanciones.CalcularMontoDeuda(3, 5.00m));
     }
+
+    [Fact]
+    public void ObtenerCupoMaximo_TipoInvalido_LanzaReglaNegocioException()
+    {
+        Assert.Throws<ReglaNegocioException>(() => CalculadoraSanciones.ObtenerCupoMaximo("Externo"));
+    }
+
+    [Fact]
+    public void CalcularFechaVencimiento_TipoInvalido_LanzaReglaNegocioException()
+    {
+        var prestamo = new DateTime(2026, 11, 24, 15, 0, 0);
+
+        Assert.Throws<ReglaNegocioException>(() => RelojPeru.CalcularFechaVencimiento(prestamo, "Virtual"));
+    }
+
+    [Fact]
+    public void CalcularFechaVencimiento_SalaExactamenteALas21_LanzaReglaNegocioException()
+    {
+        var prestamo = new DateTime(2026, 11, 24, 21, 0, 0);
+
+        Assert.Throws<ReglaNegocioException>(() => RelojPeru.CalcularFechaVencimiento(prestamo, "Sala"));
+    }
+
+    [Fact]
+    public void CalcularDiasRetraso_MismoDiaDespuesDeCierre_RetornaMinimoUnDia()
+    {
+        var vencimiento = new DateTime(2026, 11, 24, 21, 0, 0);
+        var devolucion = new DateTime(2026, 11, 24, 21, 0, 1);
+
+        Assert.Equal(1, CalculadoraSanciones.CalcularDiasRetraso(vencimiento, devolucion));
+    }
+
+    [Fact]
+    public void CalcularDiasSuspension_RetrasoNegativo_EsCero()
+    {
+        Assert.Equal(0, CalculadoraSanciones.CalcularDiasSuspension(-2));
+    }
+
+    [Fact]
+    public void CalcularFechaFinSuspension_SinSuspensionPreviaOExpirada_ParteDeDevolucion()
+    {
+        var devolucion = new DateTime(2026, 11, 25, 16, 0, 0);
+        var expirada = new DateTime(2026, 11, 20, 16, 0, 0);
+
+        Assert.Equal(new DateTime(2026, 11, 28, 16, 0, 0),
+            CalculadoraSanciones.CalcularFechaFinSuspension(devolucion, null, 3));
+        Assert.Equal(new DateTime(2026, 11, 28, 16, 0, 0),
+            CalculadoraSanciones.CalcularFechaFinSuspension(devolucion, expirada, 3));
+        Assert.Null(CalculadoraSanciones.CalcularFechaFinSuspension(devolucion, null, 0));
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(-1)]
+    public void CalcularMontoDeuda_DiasNoPositivos_EsCero(int dias)
+    {
+        Assert.Equal(0m, CalculadoraSanciones.CalcularMontoDeuda(dias, 5.00m));
+    }
 }
