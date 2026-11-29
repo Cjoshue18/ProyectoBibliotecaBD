@@ -1,6 +1,7 @@
 using Biblioteca.Application.Domain;
 using Biblioteca.Application.DTOs.Circulacion;
 using Biblioteca.Application.Exceptions;
+using Biblioteca.Application.Services.Internal;
 using Biblioteca.Infrastructure.Entities;
 using Biblioteca.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -11,7 +12,11 @@ public class DeudaPagoService
 {
     private readonly BibliotecaDbContext _db;
 
-    public DeudaPagoService(BibliotecaDbContext db) => _db = db;
+    public DeudaPagoService(BibliotecaDbContext db)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        _db = db;
+    }
 
     public async Task<IReadOnlyList<DeudaDetalleDto>> ListarDeudasAsync(int? idLector, string? estado, CancellationToken ct = default)
     {
@@ -49,15 +54,23 @@ public class DeudaPagoService
 
             return new DeudaDetalleDto(
                 d.IdDeuda, d.IdPrestamo, d.IdLector,
-                $"{d.Nombres} {d.ApellidoPaterno}".Trim(),
+                CirculacionInternals.FormatearNombreCorto(d.Nombres, d.ApellidoPaterno),
                 d.TituloLibro,
                 d.TarifaDiaria, dias, monto, d.FechaFinSuspension, d.EstadoDeuda);
         }).ToList();
     }
 
-    public async Task AnularDeudaAsync(int idDeuda, CancellationToken ct = default)
+    public Task AnularDeudaAsync(int idDeuda, CancellationToken ct = default)
     {
         var ahora = RelojPeru.Ahora();
+        return CirculacionInternals.EjecutarEnTransaccionSerializableAsync(
+            _db,
+            () => AnularDeudaCoreAsync(idDeuda, ahora, ct),
+            ct);
+    }
+
+    private async Task AnularDeudaCoreAsync(int idDeuda, DateTime ahora, CancellationToken ct)
+    {
         var deuda = await _db.Deudas
             .Include(d => d.Prestamo).ThenInclude(p => p.Lector)
             .FirstOrDefaultAsync(d => d.IdDeuda == idDeuda, ct)
@@ -67,7 +80,7 @@ public class DeudaPagoService
             throw new ConflictException($"Solo se pueden anular deudas en estado 'Pendiente' (actual: '{deuda.EstadoDeuda}').");
 
         deuda.EstadoDeuda = "Anulada";
-        await IntentarReactivarLectorAsync(deuda.Prestamo.Lector, idDeuda, ahora, ct);
+        await IntentarReactivarLectorAsync(deuda.Prestamo.Lector, deuda, ahora, ct);
         await _db.SaveChangesAsync(ct);
     }
 
@@ -82,19 +95,29 @@ public class DeudaPagoService
             .ToListAsync(ct);
     }
 
-    public async Task<PagoDto> RegistrarPagoAsync(RegistrarPagoRequest req, CancellationToken ct = default)
+    public Task<PagoDto> RegistrarPagoAsync(RegistrarPagoRequest req, CancellationToken ct = default)
     {
-        var ahora = RelojPeru.Ahora();
-        var numeroRecibo = req.NumeroRecibo.Trim();
+        ArgumentNullException.ThrowIfNull(req);
 
+        var numeroRecibo = LectorValidaciones.ValidarTextoObligatorio(req.NumeroRecibo, nameof(req.NumeroRecibo));
+        var ahora = RelojPeru.Ahora();
+
+        return CirculacionInternals.EjecutarEnTransaccionSerializableAsync(
+            _db,
+            () => RegistrarPagoCoreAsync(req.IdDeuda, numeroRecibo, ahora, ct),
+            ct);
+    }
+
+    private async Task<PagoDto> RegistrarPagoCoreAsync(int idDeuda, string numeroRecibo, DateTime ahora, CancellationToken ct)
+    {
         var deuda = await _db.Deudas
             .Include(d => d.Prestamo).ThenInclude(p => p.Lector)
             .Include(d => d.Pago)
-            .FirstOrDefaultAsync(d => d.IdDeuda == req.IdDeuda, ct)
-            ?? throw new NotFoundException($"No existe la deuda {req.IdDeuda}.");
+            .FirstOrDefaultAsync(d => d.IdDeuda == idDeuda, ct)
+            ?? throw new NotFoundException($"No existe la deuda {idDeuda}.");
 
         if (deuda.EstadoDeuda != "Pendiente" || deuda.Pago is not null)
-            throw new ConflictException($"La deuda {req.IdDeuda} no está pendiente de pago.");
+            throw new ConflictException($"La deuda {idDeuda} no está pendiente de pago.");
 
         if (!deuda.Prestamo.FechaDevolucionReal.HasValue)
             throw new ReglaNegocioException("El ejemplar debe ser devuelto antes de pagar la deuda.");
@@ -117,32 +140,29 @@ public class DeudaPagoService
 
         deuda.EstadoDeuda = "Pagada";
         _db.Pagos.Add(pago);
-        await IntentarReactivarLectorAsync(deuda.Prestamo.Lector, deuda.IdDeuda, ahora, ct);
+        await IntentarReactivarLectorAsync(deuda.Prestamo.Lector, deuda, ahora, ct);
         await _db.SaveChangesAsync(ct);
 
         return new PagoDto(pago.IdPago, pago.NumeroRecibo, pago.FechaPago, pago.MontoPagado, pago.IdDeuda);
     }
 
-    private async Task IntentarReactivarLectorAsync(Lector lector, int idDeudaResuelta, DateTime ahora, CancellationToken ct)
+    private async Task IntentarReactivarLectorAsync(Lector lector, Deuda deudaResuelta, DateTime ahora, CancellationToken ct)
     {
         if (lector.EstadoLector != "Suspendido")
             return;
 
         var tieneOtrasPendientes = await _db.Deudas.AnyAsync(
-            d => d.Prestamo.IdLector == lector.IdLector && d.IdDeuda != idDeudaResuelta && d.EstadoDeuda == "Pendiente", ct);
+            d => d.Prestamo.IdLector == lector.IdLector && d.IdDeuda != deudaResuelta.IdDeuda && d.EstadoDeuda == "Pendiente", ct);
         if (tieneOtrasPendientes)
             return;
 
-        var suspensionVigente = await _db.Deudas
-            .Where(d => d.Prestamo.IdLector == lector.IdLector && d.IdDeuda != idDeudaResuelta
-                && d.EstadoDeuda != "Anulada" && d.FechaFinSuspension != null)
-            .MaxAsync(d => d.FechaFinSuspension, ct);
+        var suspensionVigente = await CirculacionInternals.ObtenerSuspensionVigenteAsync(
+            _db, lector.IdLector, deudaResuelta.IdDeuda, null, ct);
 
         if (suspensionVigente.HasValue && suspensionVigente.Value > ahora)
             return;
 
-        var deudaActual = await _db.Deudas.FindAsync([idDeudaResuelta], ct);
-        if (deudaActual is { EstadoDeuda: "Pagada", FechaFinSuspension: not null } && deudaActual.FechaFinSuspension.Value > ahora)
+        if (deudaResuelta is { EstadoDeuda: "Pagada", FechaFinSuspension: not null } && deudaResuelta.FechaFinSuspension.Value > ahora)
             return;
 
         lector.EstadoLector = "Activo";
