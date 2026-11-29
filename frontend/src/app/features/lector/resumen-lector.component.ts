@@ -49,6 +49,18 @@ export class ResumenLectorComponent implements OnInit {
 
   readonly cupoMaximo = computed(() => (this.auth.session()?.rol === 'Docente' ? 5 : 3));
 
+  readonly suspensionInfo = computed(() => {
+    const fechas = this.deudas()
+      .map((d) => (d.fechaFinSuspension ? new Date(d.fechaFinSuspension) : null))
+      .filter((f): f is Date => f !== null && !Number.isNaN(f.getTime()));
+    if (fechas.length === 0) return null;
+    const maxFecha = new Date(Math.max(...fechas.map((f) => f.getTime())));
+    const hoy = new Date();
+    const diffMs = maxFecha.getTime() - hoy.getTime();
+    const dias = Math.max(0, Math.ceil(diffMs / 86_400_000));
+    return { fechaFin: maxFecha, diasRestantes: dias };
+  });
+
   ngOnInit(): void {
     const idLector = this.auth.session()?.idLector;
     if (!idLector) {

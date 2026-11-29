@@ -65,6 +65,11 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/lector/mis-comprobantes.component').then((m) => m.MisComprobantesComponent),
       },
+      {
+        path: 'perfil',
+        loadComponent: () =>
+          import('./features/lector/mi-perfil.component').then((m) => m.MiPerfilComponent),
+      },
     ],
   },
   {

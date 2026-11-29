@@ -20,6 +20,17 @@
   @if (cargando()) {
     <div class="alert-box">Cargando información de cuenta...</div>
   } @else if (perfil(); as p) {
+    @if (p.estadoLector === 'Suspendido') {
+      <div class="alert-box alert-err alert-spaced" role="alert">
+        Tu cuenta se encuentra <strong>suspendida</strong> para nuevos préstamos.
+        @if (suspensionInfo(); as s) {
+          Te quedan <strong>{{ s.diasRestantes }} día(s)</strong> de suspensión (hasta el
+          <strong>{{ s.fechaFin | date: 'dd/MM/yyyy' }}</strong>).
+        } @else {
+          La suspensión se calculará al devolver el ejemplar vencido.
+        }
+      </div>
+    }
     <div class="kpi-grid">
       <div class="kpi-box">
         <div class="kpi-lbl">Tipo de Lector</div>

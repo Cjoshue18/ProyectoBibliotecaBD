@@ -1,0 +1,66 @@
+@if (feedbackExito()) {
+  <div class="alert-box alert-ok">{{ feedbackExito() }}</div>
+}
+@if (feedbackError()) {
+  <div class="alert-box alert-err" role="alert">{{ feedbackError() }}</div>
+}
+
+<div class="card-flat">
+  <div class="card-header-row">
+    <div>
+      <div class="kicker-caps">Datos del Lector</div>
+      <h2 class="section-serif heading-flush">Mi Perfil</h2>
+    </div>
+    @if (perfil(); as p) {
+      <span class="badge" [class.badge-ok]="p.estadoLector === 'Activo'" [class.badge-warn]="p.estadoLector !== 'Activo'">
+        {{ p.estadoLector }}
+      </span>
+    }
+  </div>
+
+  @if (cargando()) {
+    <div class="alert-box">Cargando perfil...</div>
+  } @else if (perfil(); as p) {
+    <div class="kpi-grid subpanel-divider">
+      <div class="kpi-box">
+        <div class="kpi-lbl">Nombre Completo</div>
+        <div class="kpi-val kpi-small">{{ p.nombreCompleto }}</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">{{ p.tipoDoc }}</div>
+        <div class="kpi-val kpi-small">{{ p.numeroDoc }}</div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">{{ p.tipoLector === 'Alumno' ? 'Código / Ciclo' : 'Categoría Docente' }}</div>
+        <div class="kpi-val kpi-small">
+          {{ p.tipoLector === 'Alumno' ? (p.codigoAlumno + ' · Ciclo ' + p.ciclo) : p.categoriaDocente }}
+        </div>
+      </div>
+      <div class="kpi-box">
+        <div class="kpi-lbl">Facultad</div>
+        <div class="kpi-val kpi-small">{{ p.nombreFacultad }}</div>
+      </div>
+    </div>
+
+    <form (ngSubmit)="guardarContacto()">
+      <div class="kicker-caps kicker-spaced">Actualizar Información de Contacto</div>
+      <div class="form-grid">
+        <div class="urp-field">
+          <label for="perfilCorreo">Correo Institucional</label>
+          <input id="perfilCorreo" class="urp-input" type="email" [value]="p.correoInstitucional" disabled />
+        </div>
+        <div class="urp-field">
+          <label for="perfilTelefono">Teléfono</label>
+          <input id="perfilTelefono" name="telefono" class="urp-input" type="text" maxlength="15" [(ngModel)]="telefono" placeholder="Ej. 987654321" />
+        </div>
+        <div class="urp-field">
+          <label for="perfilDireccion">Dirección</label>
+          <input id="perfilDireccion" name="direccion" class="urp-input" type="text" maxlength="200" [(ngModel)]="direccion" placeholder="Ej. Av. Benavides 5440" />
+        </div>
+      </div>
+      <button type="submit" class="btn-primary-urp" [disabled]="procesando()">
+        {{ procesando() ? 'Guardando...' : 'Guardar Cambios' }}
+      </button>
+    </form>
+  }
+</div>
