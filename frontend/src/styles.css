@@ -16,34 +16,121 @@
   --f-sans: 'Nunito', sans-serif;
   --f-condensed: 'Open Sans Condensed', sans-serif;
 
-  /* Tokens oficiales Angular Material M3: 0 curvas y paleta URP sin !important */
+  /* Tokens oficiales Angular Material M3: 0 curvas, 3 fuentes y paleta URP sin !important */
+  --mat-sys-background: var(--c-surface-alt);
+  --mat-sys-on-background: var(--c-primary-dark);
   --mat-sys-primary: var(--c-primary);
   --mat-sys-on-primary: var(--c-white);
   --mat-sys-primary-container: var(--c-ice);
   --mat-sys-on-primary-container: var(--c-primary-dark);
+  --mat-sys-primary-fixed: var(--c-ice);
+  --mat-sys-primary-fixed-dim: var(--c-secondary);
+  --mat-sys-on-primary-fixed: var(--c-primary-dark);
+  --mat-sys-on-primary-fixed-variant: var(--c-primary);
   --mat-sys-secondary: var(--c-secondary);
   --mat-sys-on-secondary: var(--c-white);
+  --mat-sys-secondary-container: var(--c-surface-alt);
+  --mat-sys-on-secondary-container: var(--c-primary-dark);
+  --mat-sys-secondary-fixed: var(--c-surface-alt);
+  --mat-sys-secondary-fixed-dim: var(--c-ice);
+  --mat-sys-on-secondary-fixed: var(--c-primary-dark);
+  --mat-sys-on-secondary-fixed-variant: var(--c-primary);
+  --mat-sys-tertiary: var(--c-secondary);
+  --mat-sys-on-tertiary: var(--c-white);
+  --mat-sys-tertiary-container: var(--c-ice);
+  --mat-sys-on-tertiary-container: var(--c-primary-dark);
+  --mat-sys-tertiary-fixed: var(--c-ice);
+  --mat-sys-tertiary-fixed-dim: var(--c-secondary);
+  --mat-sys-on-tertiary-fixed: var(--c-primary-dark);
+  --mat-sys-on-tertiary-fixed-variant: var(--c-primary);
   --mat-sys-surface: var(--c-white);
+  --mat-sys-surface-bright: var(--c-white);
+  --mat-sys-surface-dim: var(--c-surface-alt);
+  --mat-sys-surface-variant: var(--c-surface-alt);
+  --mat-sys-surface-tint: var(--c-secondary);
   --mat-sys-surface-container: var(--c-surface-alt);
   --mat-sys-surface-container-low: var(--c-surface-alt);
+  --mat-sys-surface-container-lowest: var(--c-white);
   --mat-sys-surface-container-high: var(--c-white);
+  --mat-sys-surface-container-highest: var(--c-surface-alt);
   --mat-sys-on-surface: var(--c-primary-dark);
   --mat-sys-on-surface-variant: var(--c-primary);
+  --mat-sys-inverse-surface: var(--c-primary-dark);
+  --mat-sys-inverse-on-surface: var(--c-white);
+  --mat-sys-inverse-primary: var(--c-ice);
   --mat-sys-outline: var(--c-primary);
   --mat-sys-outline-variant: var(--c-ice);
+  --mat-sys-neutral10: var(--c-primary-dark);
+  --mat-sys-neutral-variant20: var(--c-primary);
   --mat-sys-error: var(--c-danger);
   --mat-sys-on-error: var(--c-white);
+  --mat-sys-error-container: var(--c-surface-alt);
+  --mat-sys-on-error-container: var(--c-danger);
+  --mat-sys-shadow: var(--c-primary-dark);
+  --mat-sys-scrim: var(--c-primary-dark);
+
+  --mat-sys-level0: none;
+  --mat-sys-level1: 0 2px 4px color-mix(in srgb, var(--c-primary-dark) 14%, transparent);
+  --mat-sys-level2: 0 4px 8px color-mix(in srgb, var(--c-primary-dark) 18%, transparent);
+  --mat-sys-level3: 0 6px 12px color-mix(in srgb, var(--c-primary-dark) 22%, transparent);
+  --mat-sys-level4: 0 8px 16px color-mix(in srgb, var(--c-primary-dark) 24%, transparent);
+  --mat-sys-level5: 0 10px 20px color-mix(in srgb, var(--c-primary-dark) 28%, transparent);
 
   --mat-sys-corner-none: 0px;
   --mat-sys-corner-extra-small: 0px;
+  --mat-sys-corner-extra-small-top: 0px;
   --mat-sys-corner-small: 0px;
   --mat-sys-corner-medium: 0px;
   --mat-sys-corner-large: 0px;
+  --mat-sys-corner-large-top: 0px;
+  --mat-sys-corner-large-start: 0px;
+  --mat-sys-corner-large-end: 0px;
   --mat-sys-corner-extra-large: 0px;
+  --mat-sys-corner-extra-large-top: 0px;
   --mat-sys-corner-full: 0px;
+
+  --mat-expansion-container-shape: 0px;
+  --mat-dialog-container-shape: 0px;
+  --mat-form-field-outlined-container-shape: 0px;
+  --mat-form-field-filled-container-shape: 0px;
+  --mat-button-text-container-shape: 0px;
+  --mat-button-filled-container-shape: 0px;
+  --mat-button-protected-container-shape: 0px;
+  --mat-button-outlined-container-shape: 0px;
+  --mat-button-tonal-container-shape: 0px;
 
   --mat-sys-plain-font-family: var(--f-sans);
   --mat-sys-brand-font-family: var(--f-serif);
+  --mat-sys-body-large-font: var(--f-sans);
+  --mat-sys-body-medium-font: var(--f-sans);
+  --mat-sys-body-small-font: var(--f-sans);
+  --mat-sys-label-large-font: var(--f-sans);
+  --mat-sys-label-medium-font: var(--f-sans);
+  --mat-sys-label-small-font: var(--f-sans);
+  --mat-sys-title-large-font: var(--f-serif);
+  --mat-sys-title-medium-font: var(--f-sans);
+  --mat-sys-title-small-font: var(--f-sans);
+  --mat-sys-headline-large-font: var(--f-serif);
+  --mat-sys-headline-medium-font: var(--f-serif);
+  --mat-sys-headline-small-font: var(--f-serif);
+  --mat-sys-display-large-font: var(--f-serif);
+  --mat-sys-display-medium-font: var(--f-serif);
+  --mat-sys-display-small-font: var(--f-serif);
+  --mat-sys-body-large: 400 1rem / 1.5rem var(--f-sans);
+  --mat-sys-body-medium: 400 0.875rem / 1.25rem var(--f-sans);
+  --mat-sys-body-small: 400 0.75rem / 1rem var(--f-sans);
+  --mat-sys-label-large: 600 0.875rem / 1.25rem var(--f-sans);
+  --mat-sys-label-medium: 600 0.75rem / 1rem var(--f-sans);
+  --mat-sys-label-small: 600 0.688rem / 1rem var(--f-sans);
+  --mat-sys-title-large: 700 1.375rem / 1.75rem var(--f-serif);
+  --mat-sys-title-medium: 600 1rem / 1.5rem var(--f-sans);
+  --mat-sys-title-small: 600 0.875rem / 1.25rem var(--f-sans);
+  --mat-sys-headline-large: 700 2rem / 2.5rem var(--f-serif);
+  --mat-sys-headline-medium: 700 1.75rem / 2.25rem var(--f-serif);
+  --mat-sys-headline-small: 700 1.5rem / 2rem var(--f-serif);
+  --mat-sys-display-large: 700 3.562rem / 4rem var(--f-serif);
+  --mat-sys-display-medium: 700 2.812rem / 3.25rem var(--f-serif);
+  --mat-sys-display-small: 700 2.25rem / 2.75rem var(--f-serif);
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -101,12 +188,14 @@ button, input, select { font-family: var(--f-sans); }
 .full-table tr.mat-mdc-row:nth-child(even) { background: var(--c-surface-alt); }
 
 .btn-primary-urp {
+  display: inline-block; text-decoration: none;
   background: var(--c-primary); color: var(--c-white); border: 1px solid var(--c-primary);
   padding: 9px 18px; font-weight: 700; font-size: 13px; cursor: pointer; text-transform: uppercase;
   font-family: var(--f-condensed); letter-spacing: 0.08em;
 }
 .btn-primary-urp:hover { background: var(--c-secondary); border-color: var(--c-secondary); }
 .btn-secondary-urp {
+  display: inline-block; text-decoration: none;
   background: var(--c-white); color: var(--c-primary); border: 1px solid var(--c-primary);
   padding: 6px 12px; font-weight: 700; font-size: 12.5px; cursor: pointer;
 }
@@ -125,7 +214,8 @@ button, input, select { font-family: var(--f-sans); }
 }
 
 .urp-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
-.urp-field label {
+.urp-field label,
+.urp-field .urp-label {
   font-family: var(--f-condensed); font-size: 13px; text-transform: uppercase;
   letter-spacing: 0.06em; color: var(--c-primary); font-weight: 700;
 }
@@ -135,7 +225,30 @@ button, input, select { font-family: var(--f-sans); }
 }
 .urp-input:focus { border-color: var(--c-secondary); box-shadow: inset 0 0 0 1px var(--c-secondary); }
 .heading-flush { margin-bottom: 0; }
+.kicker-spaced { margin-bottom: 10px; }
+.kicker-spaced-sm { margin-bottom: 6px; }
+.subpanel-divider { margin-bottom: 18px; border-bottom: 2px solid var(--c-ice); padding-bottom: 14px; }
+.form-grid-spaced { margin-top: 14px; }
+.btn-spaced { margin-bottom: 18px; }
+.alert-spaced { margin-bottom: 16px; }
+.input-flex { flex: 1; min-width: 240px; }
 .inline-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+/* Anulaciones puntuales de geometría 0px en componentes Material (sin !important) */
+.mat-mdc-checkbox .mdc-checkbox__background,
+.mat-mdc-checkbox .mdc-checkbox__ripple,
+.mat-mdc-checkbox .mat-mdc-checkbox-ripple,
+.mat-mdc-icon-button,
+.mat-mdc-icon-button .mat-mdc-button-ripple,
+.mat-mdc-icon-button .mat-mdc-button-persistent-ripple,
+.mdc-text-field,
+.mat-expansion-panel,
+.mat-mdc-dialog-container .mat-mdc-dialog-surface,
+div.mat-mdc-select-panel.mdc-menu-surface,
+.mat-mdc-select-panel-above div.mat-mdc-select-panel.mdc-menu-surface,
+.mat-ripple-element {
+  border-radius: 0px;
+}
 
 @media (max-width: 980px) {
   .layout-sidebar-left, .layout-sidebar-right { grid-template-columns: 1fr; }
