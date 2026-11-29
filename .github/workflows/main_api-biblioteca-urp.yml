@@ -23,11 +23,17 @@ jobs:
         with:
           dotnet-version: '10.x'
 
-      - name: Build with dotnet
-        run: dotnet build --configuration Release
+      - name: Restore dependencies
+        run: dotnet restore backend/Biblioteca.slnx
 
-      - name: dotnet publish
-        run: dotnet publish -c Release -o ${{env.DOTNET_ROOT}}/myapp
+      - name: Build solution
+        run: dotnet build backend/Biblioteca.slnx --configuration Release --no-restore
+
+      - name: Run unit tests
+        run: dotnet test backend/Biblioteca.slnx --configuration Release --no-build --verbosity normal
+
+      - name: Publish API
+        run: dotnet publish backend/Biblioteca.Api/Biblioteca.Api.csproj -c Release --no-restore -o ${{env.DOTNET_ROOT}}/myapp
 
       - name: Upload artifact for deployment job
         uses: actions/upload-artifact@v4
