@@ -55,7 +55,9 @@
             </div>
           </div>
 
-          @if (cargando()) {
+          @if (errorCarga()) {
+            <div class="alert-box alert-err" role="alert">{{ errorCarga() }}</div>
+          } @else if (cargando()) {
             <div class="alert-box">Cargando catálogo...</div>
           } @else if (paginados().length === 0) {
             <div class="alert-box">No se encontraron libros que coincidan con los filtros seleccionados.</div>

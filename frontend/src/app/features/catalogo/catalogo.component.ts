@@ -6,7 +6,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin } from 'rxjs';
-import { FacultadDto, LibroCatalogoDto } from '../../core/models/biblioteca.models';
+import { FacultadDto, LibroCatalogoDto, extraerMensajeError } from '../../core/models/biblioteca.models';
 import { CatalogoApiService } from '../../core/services/catalogo-api.service';
 import { FichaLibroDialogComponent } from '../../shared/components/ficha-libro-dialog/ficha-libro-dialog.component';
 import { LibroCard3dComponent } from '../../shared/components/libro-card-3d/libro-card-3d.component';
@@ -37,6 +37,7 @@ export class CatalogoComponent implements OnInit {
   readonly pageIndex = signal(0);
   readonly pageSize = signal(6);
   readonly cargando = signal(true);
+  readonly errorCarga = signal('');
 
   readonly filtrados = computed(() => {
     const q = this.busqueda().trim().toLowerCase();
@@ -80,19 +81,24 @@ export class CatalogoComponent implements OnInit {
       this.pageIndex.set(0);
     });
 
+    this.cargando.set(true);
+    this.errorCarga.set('');
     forkJoin({
       libros: this.catalogoApi.listarLibros(),
       facultades: this.catalogoApi.listarFacultades(),
     })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-      next: ({ libros, facultades }) => {
-        this.libros.set(libros);
-        this.facultades.set(facultades);
-        this.cargando.set(false);
-      },
-      error: () => this.cargando.set(false),
-    });
+        next: ({ libros, facultades }) => {
+          this.libros.set(libros);
+          this.facultades.set(facultades);
+          this.cargando.set(false);
+        },
+        error: (err) => {
+          this.errorCarga.set(extraerMensajeError(err));
+          this.cargando.set(false);
+        },
+      });
   }
 
   onBusquedaChange(valor: string): void {

@@ -135,7 +135,7 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html, body { height: 100%; font-family: var(--f-sans); color: var(--c-primary-dark); background: var(--c-white); line-height: 1.5; }
-button, input, select { font-family: var(--f-sans); }
+button, input, select, code { font-family: var(--f-sans); }
 
 .container { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
 .app-page { padding: 32px 0 60px; background: var(--c-surface-alt); min-height: 74vh; }
@@ -235,18 +235,20 @@ button, input, select { font-family: var(--f-sans); }
 .inline-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
 /* Anulaciones puntuales de geometría 0px en componentes Material (sin !important) */
-.mat-mdc-checkbox .mdc-checkbox__background,
-.mat-mdc-checkbox .mdc-checkbox__ripple,
-.mat-mdc-checkbox .mat-mdc-checkbox-ripple,
-.mat-mdc-icon-button,
-.mat-mdc-icon-button .mat-mdc-button-ripple,
-.mat-mdc-icon-button .mat-mdc-button-persistent-ripple,
-.mdc-text-field,
-.mat-expansion-panel,
-.mat-mdc-dialog-container .mat-mdc-dialog-surface,
-div.mat-mdc-select-panel.mdc-menu-surface,
-.mat-mdc-select-panel-above div.mat-mdc-select-panel.mdc-menu-surface,
-.mat-ripple-element {
+body .mat-mdc-checkbox .mdc-checkbox__background,
+body .mat-mdc-checkbox .mdc-checkbox__ripple,
+body .mat-mdc-checkbox .mat-mdc-checkbox-ripple,
+body .mdc-checkbox .mdc-checkbox__ripple,
+body .mat-mdc-icon-button.mat-mdc-button-base,
+body .mat-mdc-icon-button .mat-mdc-button-ripple,
+body .mat-mdc-icon-button .mat-mdc-button-persistent-ripple,
+body .mat-mdc-text-field-wrapper.mdc-text-field,
+body .mdc-text-field,
+body .mat-expansion-panel,
+body .mat-mdc-dialog-container .mat-mdc-dialog-surface,
+body div.mat-mdc-select-panel.mdc-menu-surface,
+body .mat-mdc-select-panel-above div.mat-mdc-select-panel.mdc-menu-surface,
+body .mat-ripple-element {
   border-radius: 0px;
 }
 
