@@ -36,6 +36,15 @@ jobs:
                const coredemo = require('@actions/core')
                return await coredemo.getIDToken()
            result-encoding: string
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install dependencies and run unit tests
+        working-directory: frontend
+        run: |
+          npm ci
+          npx ng test --watch=false
       - name: Inject API_URL into config.json
         env:
           API_URL: ${{ secrets.API_URL }}
