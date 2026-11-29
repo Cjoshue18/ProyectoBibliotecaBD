@@ -61,12 +61,7 @@ public class CatalogoService
 
     public async Task<IReadOnlyList<LibroCatalogoDto>> ListarCatalogoAsync(string? q, CancellationToken ct = default)
     {
-        var query = _db.Libros.AsNoTracking()
-            .Include(l => l.LibroAutores).ThenInclude(la => la.Autor)
-            .Include(l => l.Ediciones).ThenInclude(ed => ed.Editorial)
-            .Include(l => l.Ediciones).ThenInclude(ed => ed.Ejemplares).ThenInclude(ej => ej.Facultad)
-            .Include(l => l.Ediciones).ThenInclude(ed => ed.Ejemplares).ThenInclude(ej => ej.Prestamos)
-            .AsQueryable();
+        var query = _db.Libros.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(q))
         {
@@ -77,25 +72,59 @@ public class CatalogoService
                 l.Ediciones.Any(ed => ed.Isbn.Contains(term)));
         }
 
-        var libros = await query.OrderBy(l => l.Titulo).ToListAsync(ct);
+        var libros = await query
+            .AsSplitQuery()
+            .OrderBy(l => l.Titulo)
+            .Select(l => new
+            {
+                l.IdLibro,
+                l.Titulo,
+                Autores = l.LibroAutores
+                    .OrderBy(la => la.Autor.NombreAutor)
+                    .Select(la => new AutorDto(la.IdAutor, la.Autor.NombreAutor))
+                    .ToList(),
+                Ediciones = l.Ediciones
+                    .OrderBy(ed => ed.NumeroEdicion)
+                    .ThenBy(ed => ed.Isbn)
+                    .Select(ed => new
+                    {
+                        ed.Isbn,
+                        ed.NumeroEdicion,
+                        ed.AnioPublicacion,
+                        ed.IdEditorial,
+                        NombreEditorial = ed.Editorial.NombreEditorial,
+                        Ejemplares = ed.Ejemplares
+                            .OrderBy(ej => ej.NumeroCopia)
+                            .Select(ej => new
+                            {
+                                ej.NumeroCopia,
+                                ej.TipoEstadoFisico,
+                                ej.IdFacultad,
+                                NombreFacultad = ej.Facultad.NombreFacultad,
+                                TienePrestamoActivo = ej.Prestamos.Any(p => p.FechaDevolucionReal == null)
+                            })
+                            .ToList()
+                    })
+                    .ToList()
+            })
+            .ToListAsync(ct);
 
         return libros.Select(l => new LibroCatalogoDto(
             l.IdLibro,
             l.Titulo,
-            l.LibroAutores.Select(la => new AutorDto(la.IdAutor, la.Autor.NombreAutor)).ToList(),
+            l.Autores,
             l.Ediciones.Select(ed => new EdicionCatalogoDto(
                 ed.Isbn,
                 ed.NumeroEdicion,
                 ed.AnioPublicacion,
                 ed.IdEditorial,
-                ed.Editorial.NombreEditorial,
-                ed.Ejemplares.OrderBy(ej => ej.NumeroCopia).Select(ej => new EjemplarDto(
+                ed.NombreEditorial,
+                ed.Ejemplares.Select(ej => new EjemplarDto(
                     ej.NumeroCopia,
                     ej.TipoEstadoFisico,
                     ej.IdFacultad,
-                    ej.Facultad.NombreFacultad,
-                    EstadoEjemplarFactory.Crear(ej.TipoEstadoFisico).PuedePrestarse
-                        && !ej.Prestamos.Any(p => p.FechaDevolucionReal == null)
+                    ej.NombreFacultad,
+                    EstadoEjemplarFactory.Crear(ej.TipoEstadoFisico).PuedePrestarse && !ej.TienePrestamoActivo
                 )).ToList()
             )).ToList()
         )).ToList();

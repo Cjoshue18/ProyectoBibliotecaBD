@@ -15,11 +15,7 @@ public class LectorService
 
     public async Task<IReadOnlyList<LectorResumenDto>> ListarAsync(string? q, CancellationToken ct = default)
     {
-        var query = _db.Lectores.AsNoTracking()
-            .Include(l => l.Facultad)
-            .Include(l => l.Alumno)
-            .Include(l => l.Docente)
-            .AsQueryable();
+        var query = _db.Lectores.AsNoTracking();
 
         if (!string.IsNullOrWhiteSpace(q))
         {

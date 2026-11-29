@@ -16,28 +16,41 @@ public class DeudaPagoService
     public async Task<IReadOnlyList<DeudaDetalleDto>> ListarDeudasAsync(int? idLector, string? estado, CancellationToken ct = default)
     {
         var ahora = RelojPeru.Ahora();
-        var query = _db.Deudas.AsNoTracking()
-            .Include(d => d.Prestamo).ThenInclude(p => p.Lector)
-            .Include(d => d.Prestamo).ThenInclude(p => p.Ejemplar).ThenInclude(e => e.Edicion).ThenInclude(ed => ed.Libro)
-            .AsQueryable();
+        var query = _db.Deudas.AsNoTracking();
 
         if (idLector.HasValue)
             query = query.Where(d => d.Prestamo.IdLector == idLector.Value);
         if (!string.IsNullOrWhiteSpace(estado))
             query = query.Where(d => d.EstadoDeuda == estado.Trim());
 
-        var deudas = await query.OrderByDescending(d => d.IdDeuda).ToListAsync(ct);
+        var deudas = await query
+            .OrderByDescending(d => d.IdDeuda)
+            .Select(d => new
+            {
+                d.IdDeuda,
+                d.IdPrestamo,
+                d.Prestamo.IdLector,
+                d.Prestamo.Lector.Nombres,
+                d.Prestamo.Lector.ApellidoPaterno,
+                TituloLibro = d.Prestamo.Ejemplar.Edicion.Libro.Titulo,
+                d.TarifaDiaria,
+                d.Prestamo.FechaVencimiento,
+                d.Prestamo.FechaDevolucionReal,
+                d.FechaFinSuspension,
+                d.EstadoDeuda
+            })
+            .ToListAsync(ct);
 
         return deudas.Select(d =>
         {
-            var fechaCorte = d.Prestamo.FechaDevolucionReal ?? ahora;
-            var dias = CalculadoraSanciones.CalcularDiasRetraso(d.Prestamo.FechaVencimiento, fechaCorte);
+            var fechaCorte = d.FechaDevolucionReal ?? ahora;
+            var dias = CalculadoraSanciones.CalcularDiasRetraso(d.FechaVencimiento, fechaCorte);
             var monto = CalculadoraSanciones.CalcularMontoDeuda(dias, d.TarifaDiaria);
 
             return new DeudaDetalleDto(
-                d.IdDeuda, d.IdPrestamo, d.Prestamo.IdLector,
-                $"{d.Prestamo.Lector.Nombres} {d.Prestamo.Lector.ApellidoPaterno}".Trim(),
-                d.Prestamo.Ejemplar.Edicion.Libro.Titulo,
+                d.IdDeuda, d.IdPrestamo, d.IdLector,
+                $"{d.Nombres} {d.ApellidoPaterno}".Trim(),
+                d.TituloLibro,
                 d.TarifaDiaria, dias, monto, d.FechaFinSuspension, d.EstadoDeuda);
         }).ToList();
     }

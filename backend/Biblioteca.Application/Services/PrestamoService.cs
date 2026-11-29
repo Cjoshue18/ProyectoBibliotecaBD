@@ -17,17 +17,30 @@ public class PrestamoService
     public async Task<IReadOnlyList<PrestamoDetalleDto>> ListarAsync(bool? soloActivos, int? idLector, CancellationToken ct = default)
     {
         var ahora = RelojPeru.Ahora();
-        var query = _db.Prestamos.AsNoTracking()
-            .Include(p => p.Lector)
-            .Include(p => p.Ejemplar).ThenInclude(e => e.Edicion).ThenInclude(ed => ed.Libro)
-            .AsQueryable();
+        var query = _db.Prestamos.AsNoTracking();
 
         if (soloActivos == true)
             query = query.Where(p => p.FechaDevolucionReal == null);
         if (idLector.HasValue)
             query = query.Where(p => p.IdLector == idLector.Value);
 
-        var items = await query.OrderByDescending(p => p.FechaPrestamo).ToListAsync(ct);
+        var items = await query
+            .OrderByDescending(p => p.FechaPrestamo)
+            .Select(p => new
+            {
+                p.IdPrestamo,
+                p.FechaPrestamo,
+                p.FechaVencimiento,
+                p.FechaDevolucionReal,
+                p.TipoPrestamo,
+                p.IdLector,
+                p.Lector.Nombres,
+                p.Lector.ApellidoPaterno,
+                p.Isbn,
+                p.NumeroCopia,
+                TituloLibro = p.Ejemplar.Edicion.Libro.Titulo
+            })
+            .ToListAsync(ct);
 
         return items.Select(p =>
         {
@@ -38,8 +51,8 @@ public class PrestamoService
             return new PrestamoDetalleDto(
                 p.IdPrestamo, p.FechaPrestamo, p.FechaVencimiento, p.FechaDevolucionReal,
                 p.TipoPrestamo, estado, p.IdLector,
-                $"{p.Lector.Nombres} {p.Lector.ApellidoPaterno}".Trim(),
-                p.Isbn, p.NumeroCopia, p.Ejemplar.Edicion.Libro.Titulo);
+                $"{p.Nombres} {p.ApellidoPaterno}".Trim(),
+                p.Isbn, p.NumeroCopia, p.TituloLibro);
         }).ToList();
     }
 
