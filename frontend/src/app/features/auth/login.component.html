@@ -12,9 +12,9 @@
         </div>
       </div>
 
-      @if (modo() === 'encargado' && auth.pendientePrestar(); as pendiente) {
+      @if (auth.pendientePrestar(); as pendiente) {
         <div class="alert-box">
-          Inicia sesión como <strong>Encargado</strong> para prestar el ejemplar
+          Inicia sesión como <strong>{{ modo() === 'encargado' ? 'Encargado' : 'Lector' }}</strong> para prestar el ejemplar
           <strong>{{ pendiente.tituloLibro }}</strong> ({{ pendiente.isbn }} · Copia #{{ pendiente.numeroCopia }}).
         </div>
       }

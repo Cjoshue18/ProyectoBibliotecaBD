@@ -42,6 +42,20 @@ export const routes: Routes = [
           import('./features/lector/mis-prestamos.component').then((m) => m.MisPrestamosComponent),
       },
       {
+        path: 'solicitar-prestamo',
+        loadComponent: () =>
+          import('./features/lector/solicitar-prestamo.component').then(
+            (m) => m.SolicitarPrestamoComponent,
+          ),
+      },
+      {
+        path: 'solicitar-prestamo',
+        loadComponent: () =>
+          import('./features/lector/solicitar-prestamo.component').then(
+            (m) => m.SolicitarPrestamoComponent,
+          ),
+      },
+      {
         path: 'deudas',
         loadComponent: () =>
           import('./features/lector/mis-deudas.component').then((m) => m.MisDeudasComponent),
