@@ -1,0 +1,107 @@
+@if (feedbackExito()) {
+  <div class="alert-box alert-ok">{{ feedbackExito() }}</div>
+}
+@if (feedbackError()) {
+  <div class="alert-box alert-err" role="alert">{{ feedbackError() }}</div>
+}
+
+<div class="card-flat">
+  <div class="card-header-row">
+    <h2 class="section-serif heading-flush">Gestión de Editoriales</h2>
+  </div>
+
+  <div class="form-grid">
+    <div class="urp-field">
+      <label for="newEdNombre">Nombre Editorial</label>
+      <input
+        id="newEdNombre"
+        class="urp-input"
+        type="text"
+        [ngModel]="nuevaEdNombre()"
+        (ngModelChange)="nuevaEdNombre.set($event)"
+        placeholder="Ej. Addison-Wesley"
+      />
+    </div>
+    <div class="urp-field">
+      <label for="newEdPais">País de Origen</label>
+      <input
+        id="newEdPais"
+        class="urp-input"
+        type="text"
+        [ngModel]="nuevaEdPais()"
+        (ngModelChange)="nuevaEdPais.set($event)"
+        placeholder="Ej. Estados Unidos"
+      />
+    </div>
+  </div>
+  <button type="button" class="btn-primary-urp btn-spaced" [disabled]="procesando()" (click)="registrar()">
+    Registrar Editorial
+  </button>
+
+  @if (editando(); as edit) {
+    <form class="subpanel-divider" (ngSubmit)="guardarEdicion()">
+      <div class="kicker-caps kicker-spaced-sm">Editar Editorial #{{ edit.idEditorial }}</div>
+      <div class="form-grid">
+        <div class="urp-field">
+          <label for="editEdNom">Nombre</label>
+          <input id="editEdNom" class="urp-input" name="editEdNombre" type="text" [(ngModel)]="editNombre" />
+        </div>
+        <div class="urp-field">
+          <label for="editEdPais">País</label>
+          <input id="editEdPais" class="urp-input" name="editEdPais" type="text" [(ngModel)]="editPais" />
+        </div>
+      </div>
+      <div class="inline-actions">
+        <button type="submit" class="btn-primary-urp" [disabled]="procesando()">Guardar</button>
+        <button type="button" class="btn-secondary-urp" (click)="editando.set(null)">Cancelar</button>
+      </div>
+    </form>
+  }
+
+  <div class="urp-field">
+    <label for="encSearchEditoriales">Buscar editorial</label>
+    <input
+      id="encSearchEditoriales"
+      class="urp-input"
+      type="text"
+      [ngModel]="filtroEditoriales()"
+      (ngModelChange)="onFiltroChange($event)"
+      placeholder="Filtrar editoriales..."
+    />
+  </div>
+
+  <div class="table-wrap">
+    <table mat-table [dataSource]="paginadas()" class="full-table">
+      <ng-container matColumnDef="idEditorial">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let ed">#{{ ed.idEditorial }}</td>
+      </ng-container>
+      <ng-container matColumnDef="nombreEditorial">
+        <th mat-header-cell *matHeaderCellDef>Editorial</th>
+        <td mat-cell *matCellDef="let ed">{{ ed.nombreEditorial }}</td>
+      </ng-container>
+      <ng-container matColumnDef="paisOrigen">
+        <th mat-header-cell *matHeaderCellDef>País</th>
+        <td mat-cell *matCellDef="let ed">{{ ed.paisOrigen }}</td>
+      </ng-container>
+      <ng-container matColumnDef="accion">
+        <th mat-header-cell *matHeaderCellDef>Acciones</th>
+        <td mat-cell *matCellDef="let ed">
+          <button type="button" class="btn-icon-urp" title="Editar editorial" aria-label="Editar editorial" (click)="iniciarEdicion(ed)">
+            <img src="assets/icons/edit.svg" alt="" />
+          </button>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let row; columns: columnas"></tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="filtradas().length"
+    [pageIndex]="pageIndex()"
+    [pageSize]="8"
+    [hidePageSize]="true"
+    (page)="onPage($event)"
+  />
+</div>
