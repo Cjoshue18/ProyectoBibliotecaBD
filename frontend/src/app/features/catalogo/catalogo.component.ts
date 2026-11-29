@@ -66,15 +66,11 @@ export class CatalogoComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.queryParams.subscribe((params) => {
-      if (params['q'] !== undefined) {
-        this.busqueda.set(String(params['q']));
-      }
-      if (params['facultad']) {
-        const idFac = Number(params['facultad']);
-        if (!Number.isNaN(idFac) && idFac > 0) {
-          this.facultadesSeleccionadas.set(new Set([idFac]));
-        }
-      }
+      this.busqueda.set(params['q'] !== undefined ? String(params['q']) : '');
+      const idFac = params['facultad'] ? Number(params['facultad']) : NaN;
+      this.facultadesSeleccionadas.set(
+        !Number.isNaN(idFac) && idFac > 0 ? new Set([idFac]) : new Set(),
+      );
       this.pageIndex.set(0);
     });
 

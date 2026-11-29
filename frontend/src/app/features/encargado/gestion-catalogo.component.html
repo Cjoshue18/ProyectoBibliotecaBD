@@ -20,49 +20,49 @@
   </div>
 
   @if (mostrarExtra() === 'edicion') {
-    <div class="subpanel-divider">
+    <form class="subpanel-divider" (ngSubmit)="registrarEdicion()">
       <div class="kicker-caps kicker-spaced">Registrar Nueva Edición</div>
       <div class="form-grid">
         <div class="urp-field">
           <label for="edLibro">Libro</label>
-          <select id="edLibro" class="urp-input" [(ngModel)]="edIdLibro">
+          <select id="edLibro" name="edIdLibro" class="urp-input" [(ngModel)]="edIdLibro">
             @for (l of libros(); track l.idLibro) {
-              <option [value]="l.idLibro">{{ l.titulo }}</option>
+              <option [ngValue]="l.idLibro">{{ l.titulo }}</option>
             }
           </select>
         </div>
         <div class="urp-field">
           <label for="edIsbn">ISBN (13 dígitos)</label>
-          <input id="edIsbn" class="urp-input" type="text" [(ngModel)]="edIsbn" placeholder="978..." />
+          <input id="edIsbn" name="edIsbn" class="urp-input" type="text" [(ngModel)]="edIsbn" placeholder="978..." />
         </div>
         <div class="urp-field">
           <label for="edNum">N° Edición</label>
-          <input id="edNum" class="urp-input" type="number" min="1" [(ngModel)]="edNumero" />
+          <input id="edNum" name="edNumero" class="urp-input" type="number" min="1" [(ngModel)]="edNumero" />
         </div>
         <div class="urp-field">
           <label for="edAnio">Año</label>
-          <input id="edAnio" class="urp-input" type="number" min="1900" [(ngModel)]="edAnio" />
+          <input id="edAnio" name="edAnio" class="urp-input" type="number" min="1900" [(ngModel)]="edAnio" />
         </div>
         <div class="urp-field">
           <label for="edEd">Editorial</label>
-          <select id="edEd" class="urp-input" [(ngModel)]="edIdEditorial">
+          <select id="edEd" name="edIdEditorial" class="urp-input" [(ngModel)]="edIdEditorial">
             @for (ed of editoriales(); track ed.idEditorial) {
-              <option [value]="ed.idEditorial">{{ ed.nombreEditorial }}</option>
+              <option [ngValue]="ed.idEditorial">{{ ed.nombreEditorial }}</option>
             }
           </select>
         </div>
       </div>
-      <button type="button" class="btn-primary-urp" [disabled]="procesando()" (click)="registrarEdicion()">Guardar Edición</button>
-    </div>
+      <button type="submit" class="btn-primary-urp" [disabled]="procesando()">Guardar Edición</button>
+    </form>
   }
 
   @if (mostrarExtra() === 'ejemplar') {
-    <div class="subpanel-divider">
+    <form class="subpanel-divider" (ngSubmit)="registrarEjemplar()">
       <div class="kicker-caps kicker-spaced">Registrar Nuevo Ejemplar Físico</div>
       <div class="form-grid">
         <div class="urp-field">
           <label for="ejIsbn">Edición (ISBN)</label>
-          <select id="ejIsbn" class="urp-input" [(ngModel)]="ejIsbn">
+          <select id="ejIsbn" name="ejIsbn" class="urp-input" [(ngModel)]="ejIsbn">
             @for (ed of edicionesPlanas(); track ed.isbn) {
               <option [value]="ed.isbn">{{ ed.label }}</option>
             }
@@ -70,30 +70,36 @@
         </div>
         <div class="urp-field">
           <label for="ejCopia">N° Copia</label>
-          <input id="ejCopia" class="urp-input" type="number" min="1" [(ngModel)]="ejNumeroCopia" />
+          <input id="ejCopia" name="ejNumeroCopia" class="urp-input" type="number" min="1" [(ngModel)]="ejNumeroCopia" />
         </div>
         <div class="urp-field">
           <label for="ejFac">Facultad Asignada</label>
-          <select id="ejFac" class="urp-input" [(ngModel)]="ejIdFacultad">
+          <select id="ejFac" name="ejIdFacultad" class="urp-input" [(ngModel)]="ejIdFacultad">
             @for (f of facultades(); track f.idFacultad) {
-              <option [value]="f.idFacultad">{{ f.nombreFacultad }}</option>
+              <option [ngValue]="f.idFacultad">{{ f.nombreFacultad }}</option>
             }
           </select>
         </div>
       </div>
-      <button type="button" class="btn-primary-urp" [disabled]="procesando()" (click)="registrarEjemplar()">Guardar Ejemplar</button>
-    </div>
+      <button type="submit" class="btn-primary-urp" [disabled]="procesando()">Guardar Ejemplar</button>
+    </form>
   }
 
   @if (editandoLibro(); as edit) {
-    <div class="alert-box alert-spaced">
+    <form class="alert-box alert-spaced" (ngSubmit)="guardarTitulo()">
       <div class="kicker-caps kicker-spaced-sm">Editar Título de Libro #{{ edit.idLibro }}</div>
       <div class="inline-actions">
-        <input class="urp-input input-flex" type="text" [(ngModel)]="edit.titulo" />
-        <button type="button" class="btn-primary-urp" [disabled]="procesando()" (click)="guardarTitulo()">Guardar</button>
+        <input
+          class="urp-input input-flex"
+          name="editTitulo"
+          type="text"
+          [ngModel]="edit.titulo"
+          (ngModelChange)="actualizarTituloEdicion($event)"
+        />
+        <button type="submit" class="btn-primary-urp" [disabled]="procesando()">Guardar</button>
         <button type="button" class="btn-secondary-urp" (click)="editandoLibro.set(null)">Cancelar</button>
       </div>
-    </div>
+    </form>
   }
 
   <div class="urp-field">

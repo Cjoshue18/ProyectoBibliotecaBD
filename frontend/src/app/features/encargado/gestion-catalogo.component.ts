@@ -68,7 +68,7 @@ export class GestionCatalogoComponent implements OnInit {
 
   ejIsbn = '';
   ejNumeroCopia = 1;
-  ejIdFacultad = 1;
+  ejIdFacultad = 0;
 
   readonly cargando = signal(true);
   readonly procesando = signal(false);
@@ -139,7 +139,9 @@ export class GestionCatalogoComponent implements OnInit {
         this.facultades.set(facultades);
         if (libros.length && !this.edIdLibro) this.edIdLibro = libros[0].idLibro;
         if (editoriales.length && !this.edIdEditorial) this.edIdEditorial = editoriales[0].idEditorial;
-        if (facultades.length && !this.ejIdFacultad) this.ejIdFacultad = facultades[0].idFacultad;
+        if (facultades.length && !facultades.some((f) => f.idFacultad === this.ejIdFacultad)) {
+          this.ejIdFacultad = facultades[0].idFacultad;
+        }
         if (!this.ejIsbn && this.edicionesPlanas().length) {
           this.ejIsbn = this.edicionesPlanas()[0].isbn;
         }
@@ -189,15 +191,24 @@ export class GestionCatalogoComponent implements OnInit {
     this.feedbackError.set('');
   }
 
+  actualizarTituloEdicion(titulo: string): void {
+    this.editandoLibro.update((e) => (e ? { ...e, titulo } : null));
+  }
+
   guardarTitulo(): void {
     const edit = this.editandoLibro();
-    if (!edit || !edit.titulo.trim()) return;
+    const titulo = edit?.titulo.trim() ?? '';
+    if (!edit || !titulo) {
+      this.feedbackError.set('Ingresa un título válido para el libro.');
+      return;
+    }
 
     this.procesando.set(true);
-    this.catalogoApi.actualizarLibro(edit.idLibro, edit.titulo.trim()).subscribe({
+    this.feedbackError.set('');
+    this.catalogoApi.actualizarLibro(edit.idLibro, titulo).subscribe({
       next: () => {
         this.procesando.set(false);
-        this.feedbackExito.set(`Título actualizado a '${edit.titulo.trim()}'.`);
+        this.feedbackExito.set(`Título actualizado a '${titulo}'.`);
         this.editandoLibro.set(null);
         this.cargar();
       },
@@ -229,13 +240,19 @@ export class GestionCatalogoComponent implements OnInit {
   }
 
   registrarEdicion(): void {
+    const isbn = this.edIsbn.trim();
+    if (!isbn || !this.edIdLibro || !this.edIdEditorial || this.edNumero < 1 || this.edAnio < 1900) {
+      this.feedbackError.set('Completa los datos válidos de la edición (ISBN, libro, editorial, número y año).');
+      return;
+    }
+
     this.procesando.set(true);
     this.feedbackExito.set('');
     this.feedbackError.set('');
 
     this.catalogoApi
       .crearEdicion({
-        isbn: this.edIsbn.trim(),
+        isbn,
         numeroEdicion: Number(this.edNumero),
         anioPublicacion: Number(this.edAnio),
         idEditorial: Number(this.edIdEditorial),
@@ -244,8 +261,8 @@ export class GestionCatalogoComponent implements OnInit {
       .subscribe({
         next: () => {
           this.procesando.set(false);
-          this.feedbackExito.set(`Edición ISBN ${this.edIsbn.trim()} registrada.`);
-          this.ejIsbn = this.edIsbn.trim();
+          this.feedbackExito.set(`Edición ISBN ${isbn} registrada.`);
+          this.ejIsbn = isbn;
           this.edIsbn = '';
           this.mostrarExtra.set('none');
           this.cargar();
@@ -258,6 +275,11 @@ export class GestionCatalogoComponent implements OnInit {
   }
 
   registrarEjemplar(): void {
+    if (!this.ejIsbn || this.ejNumeroCopia < 1 || !this.ejIdFacultad) {
+      this.feedbackError.set('Selecciona una edición, número de copia válido y facultad.');
+      return;
+    }
+
     this.procesando.set(true);
     this.feedbackExito.set('');
     this.feedbackError.set('');
