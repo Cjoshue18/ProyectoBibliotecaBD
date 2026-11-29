@@ -31,6 +31,18 @@ export class ListaLectoresComponent implements OnInit {
   readonly pageIndex = signal(0);
   readonly pageSize = signal(6);
   readonly mostrarRegistro = signal(false);
+  readonly editandoLector = signal<LectorResumenDto | null>(null);
+
+  editTelefono = '';
+  editDireccion = '';
+  editCiclo = 1;
+  editCategoriaDocente: 'Temporal' | 'Principal' | 'Titular' = 'Temporal';
+  readonly editandoLector = signal<LectorResumenDto | null>(null);
+
+  editTelefono = '';
+  editDireccion = '';
+  editCiclo = 1;
+  editCategoria: 'Temporal' | 'Principal' | 'Titular' = 'Temporal';
 
   readonly cargando = signal(true);
   readonly procesando = signal(false);
@@ -230,5 +242,88 @@ export class ListaLectoresComponent implements OnInit {
   onPageChange(e: PageEvent): void {
     this.pageIndex.set(e.pageIndex);
     this.pageSize.set(e.pageSize);
+  }
+
+  iniciarEdicion(l: LectorResumenDto): void {
+    this.editandoLector.set(l);
+    this.editTelefono = l.telefono ?? '';
+    this.editDireccion = l.direccion ?? '';
+    this.editCiclo = l.ciclo ?? 1;
+    this.editCategoriaDocente =
+      (l.categoriaDocente as 'Temporal' | 'Principal' | 'Titular') || 'Temporal';
+    this.feedbackExito.set('');
+    this.feedbackError.set('');
+  }
+
+  guardarEdicion(): void {
+    const l = this.editandoLector();
+    if (!l) return;
+
+    this.procesando.set(true);
+    this.feedbackExito.set('');
+    this.feedbackError.set('');
+
+    this.lectorApi
+      .actualizar(l.idLector, {
+        telefono: this.editTelefono.trim() || null,
+        direccion: this.editDireccion.trim() || null,
+        ciclo: l.tipoLector === 'Alumno' ? Number(this.editCiclo) : null,
+        categoriaDocente: l.tipoLector === 'Docente' ? this.editCategoriaDocente : null,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.procesando.set(false);
+          this.feedbackExito.set(`Datos de ${l.nombreCompleto} actualizados.`);
+          this.editandoLector.set(null);
+          this.cargar();
+        },
+        error: (err) => {
+          this.procesando.set(false);
+          this.feedbackError.set(extraerMensajeError(err));
+        },
+      });
+  }
+  }
+
+  iniciarEdicion(l: LectorResumenDto): void {
+    this.mostrarRegistro.set(false);
+    this.editandoLector.set(l);
+    this.editTelefono = l.telefono ?? '';
+    this.editDireccion = l.direccion ?? '';
+    this.editCiclo = l.ciclo ?? 1;
+    this.editCategoria = (l.categoriaDocente as 'Temporal' | 'Principal' | 'Titular') || 'Temporal';
+    this.feedbackExito.set('');
+    this.feedbackError.set('');
+  }
+
+  guardarEdicion(): void {
+    const l = this.editandoLector();
+    if (!l) return;
+
+    this.procesando.set(true);
+    this.feedbackExito.set('');
+    this.feedbackError.set('');
+
+    this.lectorApi
+      .actualizar(l.idLector, {
+        telefono: this.editTelefono.trim() || null,
+        direccion: this.editDireccion.trim() || null,
+        ciclo: l.tipoLector === 'Alumno' ? Number(this.editCiclo) : null,
+        categoriaDocente: l.tipoLector === 'Docente' ? this.editCategoria : null,
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.procesando.set(false);
+          this.feedbackExito.set(`Datos de ${l.nombreCompleto} actualizados.`);
+          this.editandoLector.set(null);
+          this.cargar();
+        },
+        error: (err) => {
+          this.procesando.set(false);
+          this.feedbackError.set(extraerMensajeError(err));
+        },
+      });
   }
 }
