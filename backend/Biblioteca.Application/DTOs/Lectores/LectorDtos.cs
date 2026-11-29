@@ -13,7 +13,9 @@ public record LectorResumenDto(
     string NombreFacultad,
     string? CodigoAlumno,
     byte? Ciclo,
-    string? CategoriaDocente);
+    string? CategoriaDocente,
+    string? Telefono = null,
+    string? Direccion = null);
 
 public record RegistrarAlumnoRequest(
     [Required] string TipoDoc,
