@@ -162,8 +162,9 @@ button, input, select, code { font-family: var(--f-sans); }
 .side-menu-btn.active { background: var(--c-secondary); color: var(--c-white); }
 
 .badge {
-  display: inline-block; font-family: var(--f-condensed); font-size: 12px; font-weight: 700;
-  text-transform: uppercase; letter-spacing: 0.06em; padding: 3px 8px; border: 1px solid transparent;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 34px;
+  font-family: var(--f-condensed); font-size: 12px; font-weight: 700; line-height: 1;
+  text-transform: uppercase; letter-spacing: 0.06em; padding: 0 10px; border: 1px solid transparent;
 }
 .badge-ok { background: var(--c-success); color: var(--c-white); }
 .badge-warn { background: var(--c-danger); color: var(--c-white); }
@@ -190,25 +191,29 @@ button, input, select, code { font-family: var(--f-sans); }
 .full-table td.mat-mdc-cell { padding: 10px 12px; }
 
 .btn-primary-urp {
-  display: inline-block; text-decoration: none; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 34px;
+  text-decoration: none; white-space: nowrap; line-height: 1;
   background: var(--c-primary); color: var(--c-white); border: 1px solid var(--c-primary);
-  padding: 9px 18px; font-weight: 700; font-size: 13px; cursor: pointer; text-transform: uppercase;
+  padding: 0 16px; font-weight: 700; font-size: 13px; cursor: pointer; text-transform: uppercase;
   font-family: var(--f-condensed); letter-spacing: 0.08em;
 }
 .btn-primary-urp:hover { background: var(--c-secondary); border-color: var(--c-secondary); }
 .btn-secondary-urp {
-  display: inline-block; text-decoration: none; white-space: nowrap;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 34px;
+  text-decoration: none; white-space: nowrap; line-height: 1;
   background: var(--c-white); color: var(--c-primary); border: 1px solid var(--c-primary);
-  padding: 6px 12px; font-weight: 700; font-size: 12.5px; cursor: pointer;
+  padding: 0 12px; font-weight: 700; font-size: 12.5px; cursor: pointer;
 }
 .btn-secondary-urp:hover { background: var(--c-surface-alt); border-color: var(--c-secondary); color: var(--c-secondary); }
 .btn-danger-urp {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 34px; line-height: 1;
   background: var(--c-danger); color: var(--c-white); border: 1px solid var(--c-danger);
-  padding: 6px 12px; font-weight: 700; font-size: 12px; cursor: pointer;
+  padding: 0 12px; font-weight: 700; font-size: 12px; cursor: pointer;
 }
 .btn-success-urp {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 34px; line-height: 1;
   background: var(--c-success); color: var(--c-white); border: 1px solid var(--c-success);
-  padding: 6px 12px; font-weight: 700; font-size: 12px; cursor: pointer;
+  padding: 0 12px; font-weight: 700; font-size: 12px; cursor: pointer;
 }
 .btn-link-inline {
   background: transparent; border: none; color: var(--c-secondary);
@@ -216,7 +221,7 @@ button, input, select, code { font-family: var(--f-sans); }
 }
 .btn-icon-urp {
   display: inline-flex; align-items: center; justify-content: center;
-  width: 32px; height: 32px; padding: 5px;
+  width: 34px; height: 34px; padding: 5px;
   background: var(--c-white); border: 1px solid var(--c-ice); cursor: pointer;
 }
 .btn-icon-urp:hover { background: var(--c-surface-alt); border-color: var(--c-secondary); }

@@ -1,9 +1,3 @@
-@if (feedbackExito()) {
-  <div class="alert-box alert-ok">
-    {{ feedbackExito() }}
-    <a class="btn-link-inline" routerLink="../prestamos">Ver mis préstamos</a>
-  </div>
-}
 @if (feedbackError()) {
   <div class="alert-box alert-err" role="alert">{{ feedbackError() }}</div>
 }
@@ -12,12 +6,10 @@
   <div class="card-flat">
     <div class="card-header-row">
       <div>
-        <div class="kicker-caps">Confirmar Solicitud</div>
+        <div class="kicker-caps">Confirmar Solicitud de Préstamo</div>
         <h2 class="section-serif heading-flush">{{ sel.tituloLibro }}</h2>
       </div>
-      <button type="button" class="btn-secondary-urp" (click)="ejemplarSeleccionado.set(null)">
-        Cambiar ejemplar
-      </button>
+      <a class="btn-secondary-urp" routerLink="/catalogo">Volver al Catálogo</a>
     </div>
 
     <p class="subpanel-divider">
@@ -39,70 +31,16 @@
       <button type="button" class="btn-primary-urp" [disabled]="procesando()" (click)="confirmarPrestamo()">
         {{ procesando() ? 'Registrando...' : 'Confirmar Préstamo' }}
       </button>
-      <a class="btn-secondary-urp" routerLink="/catalogo">Volver al Catálogo</a>
     </div>
+  </div>
+} @else {
+  <div class="card-flat">
+    <div class="card-header-row">
+      <h2 class="section-serif heading-flush">Confirmar Préstamo</h2>
+    </div>
+    <p class="subpanel-divider">
+      Selecciona un ejemplar disponible desde el catálogo o desde los libros destacados para solicitar un préstamo.
+    </p>
+    <a class="btn-primary-urp" routerLink="/catalogo">Ir al Catálogo</a>
   </div>
 }
-
-<div class="card-flat">
-  <div class="card-header-row">
-    <h2 class="section-serif heading-flush">Solicitar Préstamo de Ejemplar</h2>
-  </div>
-
-  <div class="urp-field">
-    <label for="lectorSearchEjemplar">Buscar ejemplar disponible por título o ISBN</label>
-    <input
-      id="lectorSearchEjemplar"
-      class="urp-input"
-      type="text"
-      [ngModel]="filtroEjemplar()"
-      (ngModelChange)="onFiltroChange($event)"
-      placeholder="Ej. Clean Code o 978..."
-    />
-  </div>
-
-  @if (cargando()) {
-    <div class="alert-box">Cargando ejemplares disponibles...</div>
-  } @else if (ejemplaresPaginados().length === 0) {
-    <div class="alert-box">No hay ejemplares disponibles que coincidan con tu búsqueda.</div>
-  } @else {
-    <div class="table-wrap">
-      <table mat-table [dataSource]="ejemplaresPaginados()" class="full-table">
-        <ng-container matColumnDef="tituloLibro">
-          <th mat-header-cell *matHeaderCellDef>Libro</th>
-          <td mat-cell *matCellDef="let ej"><strong>{{ ej.tituloLibro }}</strong></td>
-        </ng-container>
-        <ng-container matColumnDef="isbnCopia">
-          <th mat-header-cell *matHeaderCellDef>ISBN / Copia</th>
-          <td mat-cell *matCellDef="let ej">{{ ej.isbn }} (#{{ ej.numeroCopia }})</td>
-        </ng-container>
-        <ng-container matColumnDef="facultad">
-          <th mat-header-cell *matHeaderCellDef>Facultad</th>
-          <td mat-cell *matCellDef="let ej">{{ ej.nombreFacultad }}</td>
-        </ng-container>
-        <ng-container matColumnDef="estado">
-          <th mat-header-cell *matHeaderCellDef>Estado Físico</th>
-          <td mat-cell *matCellDef="let ej">{{ ej.tipoEstadoFisico }}</td>
-        </ng-container>
-        <ng-container matColumnDef="accion">
-          <th mat-header-cell *matHeaderCellDef>Acción</th>
-          <td mat-cell *matCellDef="let ej">
-            <button type="button" class="btn-primary-urp" (click)="seleccionarEjemplar(ej)">
-              Seleccionar
-            </button>
-          </td>
-        </ng-container>
-        <tr mat-header-row *matHeaderRowDef="columnas"></tr>
-        <tr mat-row *matRowDef="let row; columns: columnas"></tr>
-      </table>
-    </div>
-
-    <mat-paginator
-      [length]="ejemplaresDisponibles().length"
-      [pageIndex]="pageIndex()"
-      [pageSize]="6"
-      [hidePageSize]="true"
-      (page)="onPageChange($event)"
-    />
-  }
-</div>
