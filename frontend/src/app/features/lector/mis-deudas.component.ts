@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
@@ -8,17 +9,20 @@ import { forkJoin } from 'rxjs';
 import { DeudaDetalleDto, PagoDto, extraerMensajeError } from '../../core/models/biblioteca.models';
 import { AuthService } from '../../core/services/auth.service';
 import { CirculacionApiService } from '../../core/services/circulacion-api.service';
+import { paginarLista } from '../../shared/utils/catalogo.helpers';
 
 @Component({
   selector: 'app-mis-deudas',
   imports: [FormsModule, MatTableModule, MatPaginatorModule, CurrencyPipe, DatePipe],
   templateUrl: './mis-deudas.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MisDeudasComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly circulacionApi = inject(CirculacionApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly deudas = signal<DeudaDetalleDto[]>([]);
   readonly pagos = signal<PagoDto[]>([]);
@@ -54,13 +58,12 @@ export class MisDeudasComponent implements OnInit {
     });
   });
 
-  readonly paginadas = computed(() => {
-    const start = this.pageIndex() * this.pageSize();
-    return this.filtradas().slice(start, start + this.pageSize());
-  });
+  readonly paginadas = computed(() =>
+    paginarLista(this.filtradas(), this.pageIndex(), this.pageSize()),
+  );
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe((params) => {
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = params['idDeuda'] ? Number(params['idDeuda']) : null;
       this.filtroIdDeuda.set(id && !Number.isNaN(id) ? id : null);
       this.pageIndex.set(0);
@@ -75,7 +78,9 @@ export class MisDeudasComponent implements OnInit {
     forkJoin({
       deudas: this.circulacionApi.listarDeudas(idLector),
       pagos: this.circulacionApi.listarPagos(idLector),
-    }).subscribe({
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: ({ deudas, pagos }) => {
         this.deudas.set(deudas);
         this.pagos.set(pagos);

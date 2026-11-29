@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { MatIconModule } from '@angular/material/icon';
 import { Router } from '@angular/router';
@@ -25,11 +26,13 @@ interface LibroTopFacultad {
   imports: [LibroCard3dComponent, MatIconModule],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class HomeComponent implements OnInit {
   private readonly catalogoApi = inject(CatalogoApiService);
   private readonly dialog = inject(MatDialog);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly libros = signal<LibroCatalogoDto[]>([]);
   readonly facultades = signal<FacultadDto[]>([]);
@@ -91,7 +94,9 @@ export class HomeComponent implements OnInit {
     forkJoin({
       libros: this.catalogoApi.listarLibros(),
       facultades: this.catalogoApi.listarFacultades(),
-    }).subscribe({
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: ({ libros, facultades }) => {
         this.libros.set(libros);
         this.facultades.set(facultades);

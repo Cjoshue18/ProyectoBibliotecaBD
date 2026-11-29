@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
@@ -10,6 +11,7 @@ import { DeudaDetalleDto, PagoDto, extraerMensajeError } from '../../core/models
 import { AuthService } from '../../core/services/auth.service';
 import { CirculacionApiService } from '../../core/services/circulacion-api.service';
 import { ComprobanteDialogComponent } from '../../shared/components/comprobante-dialog/comprobante-dialog.component';
+import { paginarLista } from '../../shared/utils/catalogo.helpers';
 
 interface PagoConLibro {
   pago: PagoDto;
@@ -21,6 +23,7 @@ interface PagoConLibro {
   selector: 'app-mis-comprobantes',
   imports: [FormsModule, MatTableModule, MatPaginatorModule, CurrencyPipe, DatePipe],
   templateUrl: './mis-comprobantes.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MisComprobantesComponent implements OnInit {
   private readonly auth = inject(AuthService);
@@ -28,6 +31,7 @@ export class MisComprobantesComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly pagos = signal<PagoDto[]>([]);
   readonly deudas = signal<DeudaDetalleDto[]>([]);
@@ -65,13 +69,12 @@ export class MisComprobantesComponent implements OnInit {
     });
   });
 
-  readonly paginados = computed(() => {
-    const start = this.pageIndex() * this.pageSize();
-    return this.filtrados().slice(start, start + this.pageSize());
-  });
+  readonly paginados = computed(() =>
+    paginarLista(this.filtrados(), this.pageIndex(), this.pageSize()),
+  );
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe((params) => {
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = params['idDeuda'] ? Number(params['idDeuda']) : null;
       this.filtroIdDeuda.set(id && !Number.isNaN(id) ? id : null);
       this.pageIndex.set(0);
@@ -86,7 +89,9 @@ export class MisComprobantesComponent implements OnInit {
     forkJoin({
       pagos: this.circulacionApi.listarPagos(idLector),
       deudas: this.circulacionApi.listarDeudas(idLector),
-    }).subscribe({
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: ({ pagos, deudas }) => {
         this.pagos.set(pagos);
         this.deudas.set(deudas);

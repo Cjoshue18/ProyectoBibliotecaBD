@@ -1,4 +1,11 @@
-<div class="book-wrapper" (click)="onClick()" (keydown.enter)="onClick()" tabindex="0" role="button">
+<div
+  class="book-wrapper"
+  (click)="onClick()"
+  (keydown.enter)="onClick()"
+  (keydown.space)="$event.preventDefault(); onClick()"
+  tabindex="0"
+  role="button"
+>
   <div class="book">
     <div class="book-inner">
       <div class="book-inner-top">

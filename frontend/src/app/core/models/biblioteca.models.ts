@@ -110,12 +110,24 @@ export interface EjemplarSeleccionado {
 }
 
 export function extraerMensajeError(err: unknown): string {
-  const e = err as { error?: { detail?: string; title?: string } | string };
-  if (e?.error && typeof e.error === 'object') {
-    return e.error.detail || e.error.title || 'Ocurrió un error al procesar la solicitud.';
+  if (typeof err === 'string' && err.trim()) {
+    return err;
   }
-  if (typeof e?.error === 'string' && e.error.trim()) {
-    return e.error;
+  if (err && typeof err === 'object' && 'error' in err) {
+    const body = (err as { error?: unknown }).error;
+    if (body && typeof body === 'object') {
+      const problem = body as { detail?: unknown; title?: unknown };
+      if (typeof problem.detail === 'string' && problem.detail.trim()) {
+        return problem.detail;
+      }
+      if (typeof problem.title === 'string' && problem.title.trim()) {
+        return problem.title;
+      }
+      return 'Ocurrió un error al procesar la solicitud.';
+    }
+    if (typeof body === 'string' && body.trim()) {
+      return body;
+    }
   }
   return 'No se pudo conectar con el servidor.';
 }

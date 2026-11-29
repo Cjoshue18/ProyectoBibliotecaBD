@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { PagoDto } from '../../../core/models/biblioteca.models';
 
@@ -16,6 +16,7 @@ export interface ComprobanteDialogData {
   imports: [MatDialogModule, CurrencyPipe, DatePipe],
   templateUrl: './comprobante-dialog.component.html',
   styleUrl: './comprobante-dialog.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ComprobanteDialogComponent {
   readonly data = inject<ComprobanteDialogData>(MAT_DIALOG_DATA);

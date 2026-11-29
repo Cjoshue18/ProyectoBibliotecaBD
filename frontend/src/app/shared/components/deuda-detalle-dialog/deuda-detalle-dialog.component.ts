@@ -1,5 +1,5 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule } from '@angular/material/dialog';
 import { DeudaDetalleDto, PagoDto } from '../../../core/models/biblioteca.models';
 
@@ -13,6 +13,7 @@ export interface DeudaDetalleDialogData {
   imports: [MatDialogModule, CurrencyPipe, DatePipe],
   templateUrl: './deuda-detalle-dialog.component.html',
   styleUrl: './deuda-detalle-dialog.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class DeudaDetalleDialogComponent {
   readonly data = inject<DeudaDetalleDialogData>(MAT_DIALOG_DATA);

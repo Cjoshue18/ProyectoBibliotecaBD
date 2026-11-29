@@ -57,3 +57,9 @@ export function contarEjemplaresLibro(libro: LibroCatalogoDto): ResumenLibroCalc
     facultadPrincipal,
   };
 }
+
+export function paginarLista<T>(items: readonly T[], pageIndex: number, pageSize: number): T[] {
+  if (pageSize <= 0 || pageIndex < 0) return [];
+  const start = pageIndex * pageSize;
+  return items.slice(start, start + pageSize);
+}

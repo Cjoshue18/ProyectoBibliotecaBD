@@ -1,4 +1,5 @@
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDialog } from '@angular/material/dialog';
@@ -9,18 +10,24 @@ import { FacultadDto, LibroCatalogoDto } from '../../core/models/biblioteca.mode
 import { CatalogoApiService } from '../../core/services/catalogo-api.service';
 import { FichaLibroDialogComponent } from '../../shared/components/ficha-libro-dialog/ficha-libro-dialog.component';
 import { LibroCard3dComponent } from '../../shared/components/libro-card-3d/libro-card-3d.component';
-import { contarEjemplaresLibro, obtenerAutoresTexto } from '../../shared/utils/catalogo.helpers';
+import {
+  contarEjemplaresLibro,
+  obtenerAutoresTexto,
+  paginarLista,
+} from '../../shared/utils/catalogo.helpers';
 
 @Component({
   selector: 'app-catalogo',
   imports: [FormsModule, MatCheckboxModule, MatPaginatorModule, LibroCard3dComponent],
   templateUrl: './catalogo.component.html',
   styleUrl: './catalogo.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CatalogoComponent implements OnInit {
   private readonly catalogoApi = inject(CatalogoApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly dialog = inject(MatDialog);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly libros = signal<LibroCatalogoDto[]>([]);
   readonly facultades = signal<FacultadDto[]>([]);
@@ -59,13 +66,12 @@ export class CatalogoComponent implements OnInit {
     });
   });
 
-  readonly paginados = computed(() => {
-    const start = this.pageIndex() * this.pageSize();
-    return this.filtrados().slice(start, start + this.pageSize());
-  });
+  readonly paginados = computed(() =>
+    paginarLista(this.filtrados(), this.pageIndex(), this.pageSize()),
+  );
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe((params) => {
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.busqueda.set(params['q'] !== undefined ? String(params['q']) : '');
       const idFac = params['facultad'] ? Number(params['facultad']) : NaN;
       this.facultadesSeleccionadas.set(
@@ -77,7 +83,9 @@ export class CatalogoComponent implements OnInit {
     forkJoin({
       libros: this.catalogoApi.listarLibros(),
       facultades: this.catalogoApi.listarFacultades(),
-    }).subscribe({
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: ({ libros, facultades }) => {
         this.libros.set(libros);
         this.facultades.set(facultades);

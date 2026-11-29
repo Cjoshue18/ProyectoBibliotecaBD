@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
@@ -7,17 +8,20 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { PrestamoDetalleDto, extraerMensajeError } from '../../core/models/biblioteca.models';
 import { AuthService } from '../../core/services/auth.service';
 import { CirculacionApiService } from '../../core/services/circulacion-api.service';
+import { paginarLista } from '../../shared/utils/catalogo.helpers';
 
 @Component({
   selector: 'app-mis-prestamos',
   imports: [FormsModule, MatTableModule, MatPaginatorModule, DatePipe],
   templateUrl: './mis-prestamos.component.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MisPrestamosComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly circulacionApi = inject(CirculacionApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly prestamos = signal<PrestamoDetalleDto[]>([]);
   readonly busqueda = signal('');
@@ -53,13 +57,12 @@ export class MisPrestamosComponent implements OnInit {
     });
   });
 
-  readonly paginados = computed(() => {
-    const start = this.pageIndex() * this.pageSize();
-    return this.filtrados().slice(start, start + this.pageSize());
-  });
+  readonly paginados = computed(() =>
+    paginarLista(this.filtrados(), this.pageIndex(), this.pageSize()),
+  );
 
   ngOnInit(): void {
-    this.route.queryParams.subscribe((params) => {
+    this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = params['idPrestamo'] ? Number(params['idPrestamo']) : null;
       this.filtroIdPrestamo.set(id && !Number.isNaN(id) ? id : null);
       this.pageIndex.set(0);
@@ -71,7 +74,10 @@ export class MisPrestamosComponent implements OnInit {
       return;
     }
 
-    this.circulacionApi.listarPrestamos(undefined, idLector).subscribe({
+    this.circulacionApi
+      .listarPrestamos(undefined, idLector)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: (lista) => {
         this.prestamos.set(lista);
         this.cargando.set(false);

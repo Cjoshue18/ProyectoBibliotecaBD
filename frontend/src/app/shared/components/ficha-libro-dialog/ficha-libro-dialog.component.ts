@@ -1,5 +1,4 @@
-import { Component, inject } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { Router } from '@angular/router';
 import { LibroCatalogoDto } from '../../../core/models/biblioteca.models';
@@ -8,9 +7,10 @@ import { obtenerAutoresTexto } from '../../utils/catalogo.helpers';
 
 @Component({
   selector: 'app-ficha-libro-dialog',
-  imports: [MatDialogModule, MatButtonModule],
+  imports: [MatDialogModule],
   templateUrl: './ficha-libro-dialog.component.html',
   styleUrl: './ficha-libro-dialog.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class FichaLibroDialogComponent {
   readonly libro = inject<LibroCatalogoDto>(MAT_DIALOG_DATA);

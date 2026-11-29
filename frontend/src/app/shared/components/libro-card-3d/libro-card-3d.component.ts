@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
 import { MatIconModule } from '@angular/material/icon';
 import { LibroCatalogoDto } from '../../../core/models/biblioteca.models';
 import { contarEjemplaresLibro, obtenerAutoresTexto } from '../../utils/catalogo.helpers';
@@ -8,6 +8,7 @@ import { contarEjemplaresLibro, obtenerAutoresTexto } from '../../utils/catalogo
   imports: [MatIconModule],
   templateUrl: './libro-card-3d.component.html',
   styleUrl: './libro-card-3d.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class LibroCard3dComponent {
   readonly libro = input.required<LibroCatalogoDto>();

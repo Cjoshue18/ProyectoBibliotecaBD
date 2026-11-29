@@ -1,5 +1,6 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
@@ -19,11 +20,13 @@ import { LectorApiService } from '../../core/services/lector-api.service';
   imports: [RouterLink, MatTableModule, CurrencyPipe, DatePipe],
   templateUrl: './resumen-lector.component.html',
   styleUrl: './resumen-lector.component.css',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ResumenLectorComponent implements OnInit {
   readonly auth = inject(AuthService);
   private readonly lectorApi = inject(LectorApiService);
   private readonly circulacionApi = inject(CirculacionApiService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly perfil = signal<LectorResumenDto | null>(null);
   readonly prestamos = signal<PrestamoDetalleDto[]>([]);
@@ -58,7 +61,9 @@ export class ResumenLectorComponent implements OnInit {
       prestamos: this.circulacionApi.listarPrestamos(undefined, idLector),
       deudas: this.circulacionApi.listarDeudas(idLector),
       pagos: this.circulacionApi.listarPagos(idLector),
-    }).subscribe({
+    })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: ({ lectores, prestamos, deudas, pagos }) => {
         this.perfil.set(lectores.find((l) => l.idLector === idLector) ?? null);
         this.prestamos.set(prestamos);

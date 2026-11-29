@@ -15,7 +15,7 @@
   <div class="overlap-zone">
     <div class="container">
       @if (errorCarga()) {
-        <div class="alert-box alert-err">{{ errorCarga() }}</div>
+        <div class="alert-box alert-err" role="alert">{{ errorCarga() }}</div>
       } @else if (cargando()) {
         <div class="alert-box">Cargando catálogo destacado...</div>
       } @else {
@@ -52,7 +52,14 @@
           <div class="events-panel">
             <div>
               @for (item of topLibrosFacultad(); track item.libro.idLibro; let i = $index) {
-                <div class="prog-row" (click)="abrirFicha(item.libro)" role="button" tabindex="0" (keydown.enter)="abrirFicha(item.libro)">
+                <div
+                  class="prog-row"
+                  (click)="abrirFicha(item.libro)"
+                  role="button"
+                  tabindex="0"
+                  (keydown.enter)="abrirFicha(item.libro)"
+                  (keydown.space)="$event.preventDefault(); abrirFicha(item.libro)"
+                >
                   <div class="prog-date">TOP #{{ i + 1 }}</div>
                   <div>
                     <div class="prog-title">{{ item.libro.titulo }}</div>
