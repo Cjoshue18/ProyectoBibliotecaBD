@@ -12,16 +12,6 @@
   margin-bottom: 0;
 }
 
-.btn-link-inline {
-  background: transparent;
-  border: none;
-  color: var(--c-secondary);
-  font-weight: 800;
-  cursor: pointer;
-  text-decoration: underline;
-  font-size: 13px;
-}
-
 .filter-group {
   margin-bottom: 16px;
   padding-bottom: 14px;
@@ -41,21 +31,6 @@
   color: var(--c-primary);
   font-size: 14px;
   margin-bottom: 8px;
-}
-
-.urp-input {
-  width: 100%;
-  border: 1px solid var(--c-primary);
-  padding: 9px 11px;
-  background: var(--c-white);
-  color: var(--c-primary-dark);
-  font-size: 14px;
-  outline: none;
-}
-
-.urp-input:focus {
-  border-color: var(--c-secondary);
-  box-shadow: inset 0 0 0 1px var(--c-secondary);
 }
 
 .fac-check-list {

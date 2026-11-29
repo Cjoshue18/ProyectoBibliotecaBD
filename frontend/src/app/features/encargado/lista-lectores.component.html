@@ -14,10 +14,10 @@
   </div>
 
   @if (mostrarRegistro()) {
-    <div style="margin-bottom: 20px; border-bottom: 2px solid var(--c-ice); padding-bottom: 16px;">
+    <div class="subpanel-divider">
       <mat-tab-group>
         <mat-tab label="Nuevo Alumno">
-          <div class="form-grid" style="margin-top: 14px;">
+          <div class="form-grid form-grid-spaced">
             <div class="urp-field">
               <label for="aluTipoDoc">Tipo Doc.</label>
               <select id="aluTipoDoc" class="urp-input" [(ngModel)]="aluTipoDoc">
@@ -69,7 +69,7 @@
         </mat-tab>
 
         <mat-tab label="Nuevo Docente">
-          <div class="form-grid" style="margin-top: 14px;">
+          <div class="form-grid form-grid-spaced">
             <div class="urp-field">
               <label for="docTipoDoc">Tipo Doc.</label>
               <select id="docTipoDoc" class="urp-input" [(ngModel)]="docTipoDoc">

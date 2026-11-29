@@ -20,8 +20,8 @@
   </div>
 
   @if (mostrarExtra() === 'edicion') {
-    <div style="margin-bottom: 18px; border-bottom: 2px solid var(--c-ice); padding-bottom: 14px;">
-      <div class="kicker-caps" style="margin-bottom: 10px;">Registrar Nueva Edición</div>
+    <div class="subpanel-divider">
+      <div class="kicker-caps kicker-spaced">Registrar Nueva Edición</div>
       <div class="form-grid">
         <div class="urp-field">
           <label for="edLibro">Libro</label>
@@ -57,8 +57,8 @@
   }
 
   @if (mostrarExtra() === 'ejemplar') {
-    <div style="margin-bottom: 18px; border-bottom: 2px solid var(--c-ice); padding-bottom: 14px;">
-      <div class="kicker-caps" style="margin-bottom: 10px;">Registrar Nuevo Ejemplar Físico</div>
+    <div class="subpanel-divider">
+      <div class="kicker-caps kicker-spaced">Registrar Nuevo Ejemplar Físico</div>
       <div class="form-grid">
         <div class="urp-field">
           <label for="ejIsbn">Edición (ISBN)</label>
@@ -86,10 +86,10 @@
   }
 
   @if (editandoLibro(); as edit) {
-    <div class="alert-box" style="margin-bottom: 16px;">
-      <div class="kicker-caps" style="margin-bottom: 6px;">Editar Título de Libro #{{ edit.idLibro }}</div>
+    <div class="alert-box alert-spaced">
+      <div class="kicker-caps kicker-spaced-sm">Editar Título de Libro #{{ edit.idLibro }}</div>
       <div class="inline-actions">
-        <input class="urp-input" style="flex: 1; min-width: 240px;" type="text" [(ngModel)]="edit.titulo" />
+        <input class="urp-input input-flex" type="text" [(ngModel)]="edit.titulo" />
         <button type="button" class="btn-primary-urp" [disabled]="procesando()" (click)="guardarTitulo()">Guardar</button>
         <button type="button" class="btn-secondary-urp" (click)="editandoLibro.set(null)">Cancelar</button>
       </div>

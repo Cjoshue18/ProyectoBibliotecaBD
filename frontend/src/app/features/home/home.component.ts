@@ -48,7 +48,7 @@ export class HomeComponent implements OnInit {
   readonly fondoFacultadActual = computed(() => {
     const fac = this.facultadActual();
     if (!fac) return '';
-    return `linear-gradient(150deg, rgba(14,36,47,0.82), rgba(25,66,87,0.72)), url('${obtenerImagenFacultad(fac.nombreFacultad)}') center/cover`;
+    return `linear-gradient(150deg, color-mix(in srgb, var(--c-primary-dark) 82%, transparent), color-mix(in srgb, var(--c-primary) 72%, transparent)), url('${obtenerImagenFacultad(fac.nombreFacultad)}') center/cover`;
   });
 
   readonly topLibrosFacultad = computed<LibroTopFacultad[]>(() => {
