@@ -52,8 +52,6 @@ export interface LectorResumenDto {
   categoriaDocente: string | null;
   telefono?: string | null;
   direccion?: string | null;
-  telefono?: string | null;
-  direccion?: string | null;
 }
 
 export interface AuthSessionDto {
