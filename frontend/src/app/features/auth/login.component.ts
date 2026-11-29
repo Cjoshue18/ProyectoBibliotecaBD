@@ -33,7 +33,9 @@ export class LoginComponent implements OnInit {
       this.errorMensaje.set('');
 
       if (m === 'lector' && this.auth.esLector()) {
-        this.router.navigate(['/lector']);
+        this.router.navigate([
+          this.auth.pendientePrestar() ? '/lector/solicitar-prestamo' : '/lector',
+        ]);
       } else if (m === 'encargado' && this.auth.esEncargado()) {
         this.router.navigate([
           this.auth.pendientePrestar() ? '/encargado/registrar-prestamo' : '/encargado',
@@ -55,8 +57,10 @@ export class LoginComponent implements OnInit {
     this.auth.loginLector(u, c).subscribe({
       next: () => {
         this.cargando.set(false);
-        this.auth.establecerPendientePrestar(null);
-        this.router.navigate(['/lector']);
+        const rutaDestino = this.auth.pendientePrestar()
+          ? ['/lector/solicitar-prestamo']
+          : ['/lector'];
+        this.router.navigate(rutaDestino);
       },
       error: (err) => {
         this.cargando.set(false);

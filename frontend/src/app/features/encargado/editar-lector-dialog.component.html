@@ -1,0 +1,41 @@
+<div class="card-flat" style="margin-bottom: 0; min-width: min(90vw, 520px);">
+  <div class="card-header-row">
+    <div>
+      <div class="kicker-caps">Editar Lector #{{ lector.idLector }}</div>
+      <h2 class="section-serif heading-flush">{{ lector.nombreCompleto }}</h2>
+    </div>
+    <button type="button" class="btn-secondary-urp" mat-dialog-close>Cerrar</button>
+  </div>
+
+  <form (ngSubmit)="guardar()">
+    <div class="form-grid">
+      <div class="urp-field">
+        <label for="dlgEditTel">Teléfono</label>
+        <input id="dlgEditTel" name="telefono" class="urp-input" type="text" maxlength="15" [(ngModel)]="telefono" placeholder="Ej. 987654321" />
+      </div>
+      <div class="urp-field">
+        <label for="dlgEditDir">Dirección</label>
+        <input id="dlgEditDir" name="direccion" class="urp-input" type="text" maxlength="200" [(ngModel)]="direccion" placeholder="Ej. Av. Benavides 5440" />
+      </div>
+      @if (lector.tipoLector === 'Alumno') {
+        <div class="urp-field">
+          <label for="dlgEditCic">Ciclo (1-14)</label>
+          <input id="dlgEditCic" name="ciclo" class="urp-input" type="number" min="1" max="14" [(ngModel)]="ciclo" />
+        </div>
+      } @else {
+        <div class="urp-field">
+          <label for="dlgEditCat">Categoría Docente</label>
+          <select id="dlgEditCat" name="categoriaDocente" class="urp-input" [(ngModel)]="categoriaDocente">
+            <option value="Temporal">Temporal</option>
+            <option value="Principal">Principal</option>
+            <option value="Titular">Titular</option>
+          </select>
+        </div>
+      }
+    </div>
+    <div class="inline-actions">
+      <button type="submit" class="btn-primary-urp">Guardar Cambios</button>
+      <button type="button" class="btn-secondary-urp" mat-dialog-close>Cancelar</button>
+    </div>
+  </form>
+</div>

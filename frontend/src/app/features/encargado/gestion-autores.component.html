@@ -1,0 +1,72 @@
+@if (feedbackExito()) {
+  <div class="alert-box alert-ok">{{ feedbackExito() }}</div>
+}
+@if (feedbackError()) {
+  <div class="alert-box alert-err" role="alert">{{ feedbackError() }}</div>
+}
+
+<div class="card-flat">
+  <div class="card-header-row">
+    <h2 class="section-serif heading-flush">Gestión de Autores</h2>
+  </div>
+
+  <div class="form-grid">
+    <div class="urp-field">
+      <label for="newAutorNombre">Nuevo Autor (Nombre completo)</label>
+      <input
+        id="newAutorNombre"
+        class="urp-input"
+        type="text"
+        [ngModel]="nuevoAutorNombre()"
+        (ngModelChange)="nuevoAutorNombre.set($event)"
+        placeholder="Ej. Andrew S. Tanenbaum"
+      />
+    </div>
+  </div>
+  <button type="button" class="btn-primary-urp btn-spaced" [disabled]="procesando()" (click)="registrar()">
+    Registrar Autor
+  </button>
+
+  <div class="urp-field">
+    <label for="encSearchAutores">Buscar autor</label>
+    <input
+      id="encSearchAutores"
+      class="urp-input"
+      type="text"
+      [ngModel]="filtroAutores()"
+      (ngModelChange)="onFiltroChange($event)"
+      placeholder="Filtrar autores..."
+    />
+  </div>
+
+  <div class="table-wrap">
+    <table mat-table [dataSource]="paginados()" class="full-table">
+      <ng-container matColumnDef="idAutor">
+        <th mat-header-cell *matHeaderCellDef>ID</th>
+        <td mat-cell *matCellDef="let a">#{{ a.idAutor }}</td>
+      </ng-container>
+      <ng-container matColumnDef="nombreAutor">
+        <th mat-header-cell *matHeaderCellDef>Autor</th>
+        <td mat-cell *matCellDef="let a">{{ a.nombreAutor }}</td>
+      </ng-container>
+      <ng-container matColumnDef="accion">
+        <th mat-header-cell *matHeaderCellDef>Acciones</th>
+        <td mat-cell *matCellDef="let a">
+          <button type="button" class="btn-icon-urp" title="Editar autor" aria-label="Editar autor" (click)="abrirEdicion(a)">
+            <img src="assets/icons/edit.svg" alt="" />
+          </button>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columnas"></tr>
+      <tr mat-row *matRowDef="let row; columns: columnas"></tr>
+    </table>
+  </div>
+
+  <mat-paginator
+    [length]="filtrados().length"
+    [pageIndex]="pageIndex()"
+    [pageSize]="8"
+    [hidePageSize]="true"
+    (page)="onPage($event)"
+  />
+</div>

@@ -1,0 +1,46 @@
+@if (feedbackError()) {
+  <div class="alert-box alert-err" role="alert">{{ feedbackError() }}</div>
+}
+
+@if (ejemplarSeleccionado(); as sel) {
+  <div class="card-flat">
+    <div class="card-header-row">
+      <div>
+        <div class="kicker-caps">Confirmar Solicitud de Préstamo</div>
+        <h2 class="section-serif heading-flush">{{ sel.tituloLibro }}</h2>
+      </div>
+      <a class="btn-secondary-urp" routerLink="/catalogo">Volver al Catálogo</a>
+    </div>
+
+    <p class="subpanel-divider">
+      <strong>ISBN:</strong> {{ sel.isbn }} · <strong>Copia:</strong> #{{ sel.numeroCopia }}<br />
+      <strong>Lector:</strong> {{ auth.session()?.nombreCompleto }} ({{ auth.session()?.rol }})
+    </p>
+
+    <div class="form-grid">
+      <div class="urp-field">
+        <label for="lectorTipoPrestamo">Modalidad de Préstamo</label>
+        <select id="lectorTipoPrestamo" class="urp-input" [(ngModel)]="tipoPrestamo">
+          <option value="Domicilio">Domicilio (plazo de 3 días hasta las 9:00 PM)</option>
+          <option value="Sala">Sala (hasta el cierre del día actual, 9:00 PM)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="inline-actions">
+      <button type="button" class="btn-primary-urp" [disabled]="procesando()" (click)="confirmarPrestamo()">
+        {{ procesando() ? 'Registrando...' : 'Confirmar Préstamo' }}
+      </button>
+    </div>
+  </div>
+} @else {
+  <div class="card-flat">
+    <div class="card-header-row">
+      <h2 class="section-serif heading-flush">Confirmar Préstamo</h2>
+    </div>
+    <p class="subpanel-divider">
+      Selecciona un ejemplar disponible desde el catálogo o desde los libros destacados para solicitar un préstamo.
+    </p>
+    <a class="btn-primary-urp" routerLink="/catalogo">Ir al Catálogo</a>
+  </div>
+}

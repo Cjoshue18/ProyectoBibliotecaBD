@@ -50,6 +50,8 @@ export interface LectorResumenDto {
   codigoAlumno: string | null;
   ciclo: number | null;
   categoriaDocente: string | null;
+  telefono?: string | null;
+  direccion?: string | null;
 }
 
 export interface AuthSessionDto {

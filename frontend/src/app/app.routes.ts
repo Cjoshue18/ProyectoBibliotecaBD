@@ -42,6 +42,20 @@ export const routes: Routes = [
           import('./features/lector/mis-prestamos.component').then((m) => m.MisPrestamosComponent),
       },
       {
+        path: 'solicitar-prestamo',
+        loadComponent: () =>
+          import('./features/lector/solicitar-prestamo.component').then(
+            (m) => m.SolicitarPrestamoComponent,
+          ),
+      },
+      {
+        path: 'solicitar-prestamo',
+        loadComponent: () =>
+          import('./features/lector/solicitar-prestamo.component').then(
+            (m) => m.SolicitarPrestamoComponent,
+          ),
+      },
+      {
         path: 'deudas',
         loadComponent: () =>
           import('./features/lector/mis-deudas.component').then((m) => m.MisDeudasComponent),
@@ -50,6 +64,11 @@ export const routes: Routes = [
         path: 'comprobantes',
         loadComponent: () =>
           import('./features/lector/mis-comprobantes.component').then((m) => m.MisComprobantesComponent),
+      },
+      {
+        path: 'perfil',
+        loadComponent: () =>
+          import('./features/lector/mi-perfil.component').then((m) => m.MiPerfilComponent),
       },
     ],
   },
@@ -105,10 +124,24 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'autores-editoriales',
+        path: 'autores',
         loadComponent: () =>
-          import('./features/encargado/gestion-autores-editoriales.component').then(
-            (m) => m.GestionAutoresEditorialesComponent,
+          import('./features/encargado/gestion-autores.component').then(
+            (m) => m.GestionAutoresComponent,
+          ),
+      },
+      {
+        path: 'editoriales',
+        loadComponent: () =>
+          import('./features/encargado/gestion-editoriales.component').then(
+            (m) => m.GestionEditorialesComponent,
+          ),
+      },
+      {
+        path: 'facultades',
+        loadComponent: () =>
+          import('./features/encargado/gestion-facultades.component').then(
+            (m) => m.GestionFacultadesComponent,
           ),
       },
     ],

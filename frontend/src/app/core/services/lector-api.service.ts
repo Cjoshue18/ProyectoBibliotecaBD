@@ -31,6 +31,20 @@ export interface RegistrarDocentePayload {
   categoriaDocente: string;
 }
 
+export interface ActualizarLectorPayload {
+  telefono?: string | null;
+  direccion?: string | null;
+  ciclo?: number | null;
+  categoriaDocente?: string | null;
+}
+
+export interface ActualizarLectorPayload {
+  telefono?: string | null;
+  direccion?: string | null;
+  ciclo?: number | null;
+  categoriaDocente?: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class LectorApiService {
   private readonly http = inject(HttpClient);
@@ -56,5 +70,9 @@ export class LectorApiService {
 
   cambiarEstado(idLector: number, nuevoEstado: 'Activo' | 'Inactivo'): Observable<void> {
     return this.http.patch<void>(`${this.base}/${idLector}/estado`, { nuevoEstado });
+  }
+
+  actualizar(idLector: number, payload: ActualizarLectorPayload): Observable<void> {
+    return this.http.put<void>(`${this.base}/${idLector}`, payload);
   }
 }

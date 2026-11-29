@@ -39,7 +39,9 @@ public class LectorService
                 l.Facultad.NombreFacultad,
                 l.Alumno != null ? l.Alumno.CodigoAlumno : null,
                 l.Alumno != null ? l.Alumno.Ciclo : null,
-                l.Docente != null ? l.Docente.CategoriaDocente : null))
+                l.Docente != null ? l.Docente.CategoriaDocente : null,
+                l.Telefono,
+                l.Direccion))
             .ToListAsync(ct);
     }
 

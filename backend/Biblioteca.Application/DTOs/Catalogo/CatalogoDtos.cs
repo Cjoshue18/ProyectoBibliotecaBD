@@ -42,6 +42,11 @@ public record CrearEdicionRequest(
     int IdEditorial,
     int IdLibro);
 
+public record ActualizarEdicionRequest(
+    [Range(1, short.MaxValue)] short NumeroEdicion,
+    [Range(1900, 2100)] short AnioPublicacion,
+    int IdEditorial);
+
 public record CrearEjemplarRequest(
     [Required, MaxLength(20)] string Isbn,
     [Range(1, short.MaxValue)] short NumeroCopia,

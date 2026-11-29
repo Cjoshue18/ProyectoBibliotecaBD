@@ -138,4 +138,57 @@ public class CatalogoController : ControllerBase
         await _service.TrasladarEjemplarAsync(isbn, numeroCopia, req, ct);
         return NoContent();
     }
+
+    [HttpPut("facultades/{idFacultad:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ActualizarFacultad(
+        [Range(1, int.MaxValue)] int idFacultad,
+        GuardarFacultadRequest req,
+        CancellationToken ct)
+    {
+        await _service.ActualizarFacultadAsync(idFacultad, req, ct);
+        return NoContent();
+    }
+
+    [HttpPut("editoriales/{idEditorial:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ActualizarEditorial(
+        [Range(1, int.MaxValue)] int idEditorial,
+        GuardarEditorialRequest req,
+        CancellationToken ct)
+    {
+        await _service.ActualizarEditorialAsync(idEditorial, req, ct);
+        return NoContent();
+    }
+
+    [HttpPut("autores/{idAutor:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ActualizarAutor(
+        [Range(1, int.MaxValue)] int idAutor,
+        GuardarAutorRequest req,
+        CancellationToken ct)
+    {
+        await _service.ActualizarAutorAsync(idAutor, req, ct);
+        return NoContent();
+    }
+
+    [HttpPut("ediciones/{isbn}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ActualizarEdicion(
+        [Required, StringLength(20, MinimumLength = 1)] string isbn,
+        ActualizarEdicionRequest req,
+        CancellationToken ct)
+    {
+        await _service.ActualizarEdicionAsync(isbn, req, ct);
+        return NoContent();
+    }
 }

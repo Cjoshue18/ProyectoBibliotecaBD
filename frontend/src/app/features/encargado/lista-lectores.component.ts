@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatTableModule } from '@angular/material/table';
 import { MatTabsModule } from '@angular/material/tabs';
@@ -13,6 +14,7 @@ import {
 import { CatalogoApiService } from '../../core/services/catalogo-api.service';
 import { LectorApiService } from '../../core/services/lector-api.service';
 import { paginarLista } from '../../shared/utils/catalogo.helpers';
+import { EditarLectorDialogComponent } from './editar-lector-dialog.component';
 
 @Component({
   selector: 'app-lista-lectores',
@@ -23,11 +25,14 @@ import { paginarLista } from '../../shared/utils/catalogo.helpers';
 export class ListaLectoresComponent implements OnInit {
   private readonly lectorApi = inject(LectorApiService);
   private readonly catalogoApi = inject(CatalogoApiService);
+  private readonly dialog = inject(MatDialog);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly lectores = signal<LectorResumenDto[]>([]);
   readonly facultades = signal<FacultadDto[]>([]);
   readonly busqueda = signal('');
+  readonly filtroTipo = signal<'Todos' | 'Alumno' | 'Docente'>('Todos');
+  readonly filtroEstado = signal<'Todos' | 'Activo' | 'Suspendido' | 'Inactivo'>('Todos');
   readonly pageIndex = signal(0);
   readonly pageSize = signal(6);
   readonly mostrarRegistro = signal(false);
@@ -37,7 +42,7 @@ export class ListaLectoresComponent implements OnInit {
   readonly feedbackExito = signal('');
   readonly feedbackError = signal('');
 
-  readonly columnas = ['idLector', 'nombreCompleto', 'docCodigo', 'tipoLector', 'nombreFacultad', 'estado', 'accion'];
+  readonly columnas = ['idLector', 'nombreCompleto', 'documento', 'codigoAlumno', 'tipoLector', 'nombreFacultad', 'estado', 'accion'];
 
   // Formulario Alumno
   aluTipoDoc = 'DNI';
@@ -62,12 +67,16 @@ export class ListaLectoresComponent implements OnInit {
 
   readonly filtrados = computed(() => {
     const q = this.busqueda().trim().toLowerCase();
+    const tipo = this.filtroTipo();
+    const estado = this.filtroEstado();
     return this.lectores().filter(
       (l) =>
-        !q ||
-        l.nombreCompleto.toLowerCase().includes(q) ||
-        l.numeroDoc.toLowerCase().includes(q) ||
-        (l.codigoAlumno && l.codigoAlumno.toLowerCase().includes(q)),
+        (tipo === 'Todos' || l.tipoLector === tipo) &&
+        (estado === 'Todos' || l.estadoLector === estado) &&
+        (!q ||
+          l.nombreCompleto.toLowerCase().includes(q) ||
+          l.numeroDoc.toLowerCase().includes(q) ||
+          (l.codigoAlumno && l.codigoAlumno.toLowerCase().includes(q))),
     );
   });
 
@@ -230,5 +239,32 @@ export class ListaLectoresComponent implements OnInit {
   onPageChange(e: PageEvent): void {
     this.pageIndex.set(e.pageIndex);
     this.pageSize.set(e.pageSize);
+  }
+
+  iniciarEdicion(l: LectorResumenDto): void {
+    this.feedbackExito.set('');
+    this.feedbackError.set('');
+    this.dialog
+      .open(EditarLectorDialogComponent, { data: l })
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((payload) => {
+        if (!payload) return;
+        this.procesando.set(true);
+        this.lectorApi
+          .actualizar(l.idLector, payload)
+          .pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe({
+            next: () => {
+              this.procesando.set(false);
+              this.feedbackExito.set(`Datos de ${l.nombreCompleto} actualizados.`);
+              this.cargar();
+            },
+            error: (err) => {
+              this.procesando.set(false);
+              this.feedbackError.set(extraerMensajeError(err));
+            },
+          });
+      });
   }
 }

@@ -31,8 +31,10 @@ export class FichaLibroDialogComponent {
     this.dialogRef.close();
     if (this.auth.esEncargado()) {
       this.router.navigate(['/encargado/registrar-prestamo']);
+    } else if (this.auth.esLector()) {
+      this.router.navigate(['/lector/solicitar-prestamo']);
     } else {
-      this.router.navigate(['/admin']);
+      this.router.navigate(['/login']);
     }
   }
 }
