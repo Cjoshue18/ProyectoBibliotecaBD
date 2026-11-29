@@ -214,6 +214,14 @@ button, input, select, code { font-family: var(--f-sans); }
   background: transparent; border: none; color: var(--c-secondary);
   font-weight: 800; cursor: pointer; text-decoration: underline; font-size: 13px;
 }
+.btn-icon-urp {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 32px; height: 32px; padding: 5px;
+  background: var(--c-white); border: 1px solid var(--c-ice); cursor: pointer;
+}
+.btn-icon-urp:hover { background: var(--c-surface-alt); border-color: var(--c-secondary); }
+.btn-icon-urp:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-icon-urp img { width: 18px; height: 18px; display: block; }
 
 .urp-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
 .urp-field label,
