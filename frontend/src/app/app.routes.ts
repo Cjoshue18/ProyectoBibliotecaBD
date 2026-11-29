@@ -124,10 +124,24 @@ export const routes: Routes = [
           ),
       },
       {
-        path: 'autores-editoriales',
+        path: 'autores',
         loadComponent: () =>
-          import('./features/encargado/gestion-autores-editoriales.component').then(
-            (m) => m.GestionAutoresEditorialesComponent,
+          import('./features/encargado/gestion-autores.component').then(
+            (m) => m.GestionAutoresComponent,
+          ),
+      },
+      {
+        path: 'editoriales',
+        loadComponent: () =>
+          import('./features/encargado/gestion-editoriales.component').then(
+            (m) => m.GestionEditorialesComponent,
+          ),
+      },
+      {
+        path: 'facultades',
+        loadComponent: () =>
+          import('./features/encargado/gestion-facultades.component').then(
+            (m) => m.GestionFacultadesComponent,
           ),
       },
     ],

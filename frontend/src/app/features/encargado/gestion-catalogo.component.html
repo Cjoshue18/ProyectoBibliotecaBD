@@ -102,6 +102,34 @@
     </form>
   }
 
+  @if (editandoEdicion(); as edEdit) {
+    <form class="subpanel-divider" (ngSubmit)="guardarEdicionEdicion()">
+      <div class="kicker-caps kicker-spaced">Editar Edición ISBN {{ edEdit.isbn }}</div>
+      <div class="form-grid">
+        <div class="urp-field">
+          <label for="editEdNum">N° Edición</label>
+          <input id="editEdNum" name="editEdNumero" class="urp-input" type="number" min="1" [(ngModel)]="edEdit.numeroEdicion" />
+        </div>
+        <div class="urp-field">
+          <label for="editEdAnio">Año</label>
+          <input id="editEdAnio" name="editEdAnio" class="urp-input" type="number" min="1900" [(ngModel)]="edEdit.anioPublicacion" />
+        </div>
+        <div class="urp-field">
+          <label for="editEdEditorial">Editorial</label>
+          <select id="editEdEditorial" name="editEdIdEditorial" class="urp-input" [(ngModel)]="edEdit.idEditorial">
+            @for (ed of editoriales(); track ed.idEditorial) {
+              <option [ngValue]="ed.idEditorial">{{ ed.nombreEditorial }}</option>
+            }
+          </select>
+        </div>
+      </div>
+      <div class="inline-actions">
+        <button type="submit" class="btn-primary-urp" [disabled]="procesando()">Guardar</button>
+        <button type="button" class="btn-secondary-urp" (click)="editandoEdicion.set(null)">Cancelar</button>
+      </div>
+    </form>
+  }
+
   @if (trasladandoEjemplar(); as tras) {
     <form class="alert-box alert-spaced" (ngSubmit)="guardarTraslado()">
       <div class="kicker-caps kicker-spaced-sm">
@@ -165,6 +193,9 @@
             <div class="inline-actions">
               <button type="button" class="btn-secondary-urp" (click)="iniciarEdicionTitulo(ej)">
                 Editar título
+              </button>
+              <button type="button" class="btn-secondary-urp" (click)="iniciarEdicionEdicion(ej)">
+                Editar edición
               </button>
               <button type="button" class="btn-secondary-urp" (click)="iniciarTraslado(ej)">
                 Trasladar

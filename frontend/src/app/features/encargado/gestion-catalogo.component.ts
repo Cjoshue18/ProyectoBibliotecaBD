@@ -60,6 +60,7 @@ export class GestionCatalogoComponent implements OnInit {
   readonly pageSize = signal(6);
 
   readonly editandoLibro = signal<{ idLibro: number; titulo: string } | null>(null);
+  readonly editandoEdicion = signal<{ isbn: string; numeroEdicion: number; anioPublicacion: number; idEditorial: number } | null>(null);
   readonly trasladandoEjemplar = signal<EjemplarGestionRow | null>(null);
   trasladoIdFacultad = 0;
   readonly mostrarExtra = signal<'none' | 'edicion' | 'ejemplar'>('none');
@@ -278,6 +279,48 @@ export class GestionCatalogoComponent implements OnInit {
           this.procesando.set(false);
           this.feedbackExito.set(`Ejemplar ${row.isbn} (#${row.numeroCopia}) trasladado.`);
           this.trasladandoEjemplar.set(null);
+          this.cargar();
+        },
+        error: (err) => {
+          this.procesando.set(false);
+          this.feedbackError.set(extraerMensajeError(err));
+        },
+      });
+  }
+
+  iniciarEdicionEdicion(row: EjemplarGestionRow): void {
+    const libro = this.libros().find((l) => l.idLibro === row.idLibro);
+    const ed = libro?.ediciones.find((e) => e.isbn === row.isbn);
+    if (!ed) return;
+    this.editandoEdicion.set({
+      isbn: ed.isbn,
+      numeroEdicion: ed.numeroEdicion,
+      anioPublicacion: ed.anioPublicacion,
+      idEditorial: ed.idEditorial,
+    });
+    this.feedbackExito.set('');
+    this.feedbackError.set('');
+  }
+
+  guardarEdicionEdicion(): void {
+    const ed = this.editandoEdicion();
+    if (!ed || ed.numeroEdicion < 1 || ed.anioPublicacion < 1900 || !ed.idEditorial) {
+      this.feedbackError.set('Completa los datos válidos de la edición.');
+      return;
+    }
+    this.procesando.set(true);
+    this.catalogoApi
+      .actualizarEdicion(ed.isbn, {
+        numeroEdicion: Number(ed.numeroEdicion),
+        anioPublicacion: Number(ed.anioPublicacion),
+        idEditorial: Number(ed.idEditorial),
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.procesando.set(false);
+          this.feedbackExito.set(`Edición ISBN ${ed.isbn} actualizada.`);
+          this.editandoEdicion.set(null);
           this.cargar();
         },
         error: (err) => {
