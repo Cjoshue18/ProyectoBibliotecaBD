@@ -11,16 +11,32 @@
     <a class="btn-primary-urp" routerLink="../registrar-prestamo">+ Registrar Préstamo</a>
   </div>
 
-  <div class="urp-field">
-    <label for="encSearchPrestamos">Buscar préstamo por lector, libro o ISBN</label>
-    <input
-      id="encSearchPrestamos"
-      class="urp-input"
-      type="text"
-      [ngModel]="busqueda()"
-      (ngModelChange)="onBusquedaChange($event)"
-      placeholder="Filtrar..."
-    />
+  <div class="form-grid">
+    <div class="urp-field">
+      <label for="encSearchPrestamos">Buscar préstamo por lector, libro o ISBN</label>
+      <input
+        id="encSearchPrestamos"
+        class="urp-input"
+        type="text"
+        [ngModel]="busqueda()"
+        (ngModelChange)="onBusquedaChange($event)"
+        placeholder="Filtrar..."
+      />
+    </div>
+    <div class="urp-field">
+      <label for="encFiltroEstadoPrestamo">Estado</label>
+      <select
+        id="encFiltroEstadoPrestamo"
+        class="urp-input"
+        [ngModel]="filtroEstado()"
+        (ngModelChange)="filtroEstado.set($event); pageIndex.set(0)"
+      >
+        <option value="Todos">Todos</option>
+        <option value="Activo">Activo</option>
+        <option value="Vencido">Vencido</option>
+        <option value="Devuelto">Devuelto</option>
+      </select>
+    </div>
   </div>
 
   @if (cargando()) {

@@ -162,16 +162,45 @@
     </form>
   }
 
-  <div class="urp-field">
-    <label for="encSearchLectores">Buscar lector por nombre, DNI o código</label>
-    <input
-      id="encSearchLectores"
-      class="urp-input"
-      type="text"
-      [ngModel]="busqueda()"
-      (ngModelChange)="onBusquedaChange($event)"
-      placeholder="Filtrar..."
-    />
+  <div class="form-grid">
+    <div class="urp-field">
+      <label for="encSearchLectores">Buscar lector por nombre, DNI o código</label>
+      <input
+        id="encSearchLectores"
+        class="urp-input"
+        type="text"
+        [ngModel]="busqueda()"
+        (ngModelChange)="onBusquedaChange($event)"
+        placeholder="Filtrar..."
+      />
+    </div>
+    <div class="urp-field">
+      <label for="encFiltroTipoLector">Tipo de Lector</label>
+      <select
+        id="encFiltroTipoLector"
+        class="urp-input"
+        [ngModel]="filtroTipo()"
+        (ngModelChange)="filtroTipo.set($event); pageIndex.set(0)"
+      >
+        <option value="Todos">Todos</option>
+        <option value="Alumno">Alumno</option>
+        <option value="Docente">Docente</option>
+      </select>
+    </div>
+    <div class="urp-field">
+      <label for="encFiltroEstadoLector">Estado</label>
+      <select
+        id="encFiltroEstadoLector"
+        class="urp-input"
+        [ngModel]="filtroEstado()"
+        (ngModelChange)="filtroEstado.set($event); pageIndex.set(0)"
+      >
+        <option value="Todos">Todos</option>
+        <option value="Activo">Activo</option>
+        <option value="Suspendido">Suspendido</option>
+        <option value="Inactivo">Inactivo</option>
+      </select>
+    </div>
   </div>
 
   @if (cargando()) {
@@ -187,11 +216,13 @@
           <th mat-header-cell *matHeaderCellDef>Nombre</th>
           <td mat-cell *matCellDef="let l">{{ l.nombreCompleto }}</td>
         </ng-container>
-        <ng-container matColumnDef="docCodigo">
-          <th mat-header-cell *matHeaderCellDef>Documento / Código</th>
-          <td mat-cell *matCellDef="let l">
-            {{ l.tipoDoc }} {{ l.numeroDoc }}{{ l.codigoAlumno ? ' / ' + l.codigoAlumno : '' }}
-          </td>
+        <ng-container matColumnDef="documento">
+          <th mat-header-cell *matHeaderCellDef>DNI / Doc.</th>
+          <td mat-cell *matCellDef="let l">{{ l.tipoDoc }} {{ l.numeroDoc }}</td>
+        </ng-container>
+        <ng-container matColumnDef="codigoAlumno">
+          <th mat-header-cell *matHeaderCellDef>Código</th>
+          <td mat-cell *matCellDef="let l">{{ l.codigoAlumno || '-' }}</td>
         </ng-container>
         <ng-container matColumnDef="tipoLector">
           <th mat-header-cell *matHeaderCellDef>Tipo</th>
@@ -210,14 +241,28 @@
           </td>
         </ng-container>
         <ng-container matColumnDef="accion">
-          <th mat-header-cell *matHeaderCellDef>Acción</th>
+          <th mat-header-cell *matHeaderCellDef>Acciones</th>
           <td mat-cell *matCellDef="let l">
             <div class="inline-actions">
-              <button type="button" class="btn-secondary-urp" [disabled]="procesando()" (click)="iniciarEdicion(l)">
-                Editar
+              <button
+                type="button"
+                class="btn-icon-urp"
+                title="Editar lector"
+                aria-label="Editar lector"
+                [disabled]="procesando()"
+                (click)="iniciarEdicion(l)"
+              >
+                <img src="assets/icons/edit.svg" alt="" />
               </button>
-              <button type="button" class="btn-secondary-urp" [disabled]="procesando()" (click)="alternarEstado(l)">
-                {{ l.estadoLector === 'Activo' ? 'Desactivar' : 'Activar' }}
+              <button
+                type="button"
+                class="btn-icon-urp"
+                [title]="l.estadoLector === 'Activo' ? 'Desactivar lector' : 'Activar lector'"
+                [attr.aria-label]="l.estadoLector === 'Activo' ? 'Desactivar lector' : 'Activar lector'"
+                [disabled]="procesando()"
+                (click)="alternarEstado(l)"
+              >
+                <img [src]="l.estadoLector === 'Activo' ? 'assets/icons/deactivate.svg' : 'assets/icons/activate.svg'" alt="" />
               </button>
             </div>
           </td>

@@ -28,6 +28,8 @@ export class ListaLectoresComponent implements OnInit {
   readonly lectores = signal<LectorResumenDto[]>([]);
   readonly facultades = signal<FacultadDto[]>([]);
   readonly busqueda = signal('');
+  readonly filtroTipo = signal<'Todos' | 'Alumno' | 'Docente'>('Todos');
+  readonly filtroEstado = signal<'Todos' | 'Activo' | 'Suspendido' | 'Inactivo'>('Todos');
   readonly pageIndex = signal(0);
   readonly pageSize = signal(6);
   readonly mostrarRegistro = signal(false);
@@ -43,7 +45,7 @@ export class ListaLectoresComponent implements OnInit {
   readonly feedbackExito = signal('');
   readonly feedbackError = signal('');
 
-  readonly columnas = ['idLector', 'nombreCompleto', 'docCodigo', 'tipoLector', 'nombreFacultad', 'estado', 'accion'];
+  readonly columnas = ['idLector', 'nombreCompleto', 'documento', 'codigoAlumno', 'tipoLector', 'nombreFacultad', 'estado', 'accion'];
 
   // Formulario Alumno
   aluTipoDoc = 'DNI';
@@ -68,12 +70,16 @@ export class ListaLectoresComponent implements OnInit {
 
   readonly filtrados = computed(() => {
     const q = this.busqueda().trim().toLowerCase();
+    const tipo = this.filtroTipo();
+    const estado = this.filtroEstado();
     return this.lectores().filter(
       (l) =>
-        !q ||
-        l.nombreCompleto.toLowerCase().includes(q) ||
-        l.numeroDoc.toLowerCase().includes(q) ||
-        (l.codigoAlumno && l.codigoAlumno.toLowerCase().includes(q)),
+        (tipo === 'Todos' || l.tipoLector === tipo) &&
+        (estado === 'Todos' || l.estadoLector === estado) &&
+        (!q ||
+          l.nombreCompleto.toLowerCase().includes(q) ||
+          l.numeroDoc.toLowerCase().includes(q) ||
+          (l.codigoAlumno && l.codigoAlumno.toLowerCase().includes(q))),
     );
   });
 

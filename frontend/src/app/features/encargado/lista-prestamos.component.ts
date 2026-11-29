@@ -33,6 +33,7 @@ export class ListaPrestamosComponent implements OnInit {
   readonly deudas = signal<DeudaDetalleDto[]>([]);
   readonly pagos = signal<PagoDto[]>([]);
   readonly busqueda = signal('');
+  readonly filtroEstado = signal<'Todos' | 'Activo' | 'Vencido' | 'Devuelto'>('Todos');
   readonly pageIndex = signal(0);
   readonly pageSize = signal(6);
 
@@ -60,7 +61,9 @@ export class ListaPrestamosComponent implements OnInit {
 
   readonly filtrados = computed(() => {
     const q = this.busqueda().trim().toLowerCase();
+    const est = this.filtroEstado();
     return this.prestamos().filter((p) => {
+      if (est !== 'Todos' && p.estadoDerivado !== est) return false;
       if (!q) return true;
       return (
         p.nombreLector.toLowerCase().includes(q) ||
