@@ -1,0 +1,249 @@
+<mxfile host="app.diagrams.net" modified="2026-11-29T22:45:00.000Z" agent="Antigravity" version="24.7.17">
+  <diagram id="secuencia-cicd-urp" name="Secuencia CI/CD - Biblioteca URP">
+    <mxGraphModel dx="1480" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1460" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- TÍTULO -->
+        <mxCell id="title" value="Diagrama de Secuencia UML — Pipeline CI/CD (Git, GitHub Actions y Azure)" style="text;html=1;align=center;verticalAlign=middle;fontSize=19;fontStyle=1;fontColor=#194257;" vertex="1" parent="1">
+          <mxGeometry x="280" y="15" width="900" height="32" as="geometry" />
+        </mxCell>
+
+        <!-- LÍNEAS DE VIDA (UML LIFELINES) -->
+        <mxCell id="lf_dev" value="Desarrollador" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fillColor=#ffffff;strokeColor=#194257;strokeWidth=2;fontColor=#0e242f;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="65" y="55" width="40" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="line_dev" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#194257;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="85" y="135" as="sourcePoint" />
+            <mxPoint x="85" y="860" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="lf_git" value="Git Local" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#194257;strokeWidth=2;fontColor=#194257;fontStyle=1;fontSize=12;spacingLeft=22;" vertex="1" parent="1">
+          <mxGeometry x="210" y="65" width="130" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ico_git" value="GIT" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1e78a2;strokeColor=#194257;fontColor=#ffffff;fontStyle=1;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="216" y="71" width="24" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="line_git" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#194257;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="275" y="113" as="sourcePoint" />
+            <mxPoint x="275" y="860" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="lf_gh" value="GitHub&#xa;(rama main)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#194257;strokeWidth=2;fontColor=#194257;fontStyle=1;fontSize=12;spacingLeft=22;" vertex="1" parent="1">
+          <mxGeometry x="390" y="65" width="140" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ico_gh" value="GH" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#0e242f;strokeColor=#194257;fontColor=#ffffff;fontStyle=1;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="396" y="71" width="24" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="line_gh" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#194257;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="460" y="113" as="sourcePoint" />
+            <mxPoint x="460" y="860" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="lf_wf_be" value="Workflow Backend&#xa;(Actions)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3f7f9;strokeColor=#1e78a2;strokeWidth=2;fontColor=#194257;fontStyle=1;fontSize=11.5;spacingLeft=22;" vertex="1" parent="1">
+          <mxGeometry x="585" y="65" width="160" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ico_wf_be" value="CI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1e78a2;strokeColor=#194257;fontColor=#ffffff;fontStyle=1;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="591" y="71" width="22" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="line_wf_be" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#1e78a2;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="665" y="113" as="sourcePoint" />
+            <mxPoint x="665" y="860" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="lf_api" value="Azure App Service&#xa;(api-biblioteca-urp)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#194257;strokeWidth=2;fontColor=#194257;fontStyle=1;fontSize=11.5;spacingLeft=22;" vertex="1" parent="1">
+          <mxGeometry x="795" y="65" width="160" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ico_api" value="API" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#194257;strokeColor=#0e242f;fontColor=#ffffff;fontStyle=1;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="801" y="71" width="24" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="line_api" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#194257;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="875" y="113" as="sourcePoint" />
+            <mxPoint x="875" y="860" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="lf_wf_fe" value="Workflow Frontend&#xa;(Actions)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f3f7f9;strokeColor=#1e78a2;strokeWidth=2;fontColor=#194257;fontStyle=1;fontSize=11.5;spacingLeft=22;" vertex="1" parent="1">
+          <mxGeometry x="1005" y="65" width="160" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ico_wf_fe" value="CI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1e78a2;strokeColor=#194257;fontColor=#ffffff;fontStyle=1;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="1011" y="71" width="22" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="line_wf_fe" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#1e78a2;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1085" y="113" as="sourcePoint" />
+            <mxPoint x="1085" y="860" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="lf_swa" value="Azure Static Web Apps&#xa;(biblioteca-urp-web)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#194257;strokeWidth=2;fontColor=#194257;fontStyle=1;fontSize=11.5;spacingLeft=24;" vertex="1" parent="1">
+          <mxGeometry x="1215" y="65" width="175" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ico_swa" value="SWA" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#1e78a2;strokeColor=#194257;fontColor=#ffffff;fontStyle=1;fontSize=8.5;" vertex="1" parent="1">
+          <mxGeometry x="1221" y="71" width="26" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="line_swa" value="" style="endArrow=none;dashed=1;html=1;strokeColor=#194257;strokeWidth=1.5;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1302" y="113" as="sourcePoint" />
+            <mxPoint x="1302" y="860" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- BARRAS DE ACTIVACIÓN -->
+        <mxCell id="act_dev" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#a8d3dc;strokeColor=#194257;" vertex="1" parent="1">
+          <mxGeometry x="80" y="145" width="10" height="105" as="geometry" />
+        </mxCell>
+        <mxCell id="act_git" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#a8d3dc;strokeColor=#194257;" vertex="1" parent="1">
+          <mxGeometry x="270" y="150" width="10" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="act_gh" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#a8d3dc;strokeColor=#194257;" vertex="1" parent="1">
+          <mxGeometry x="455" y="230" width="10" height="370" as="geometry" />
+        </mxCell>
+
+        <!-- MENSAJES INICIALES -->
+        <mxCell id="m1" value="1: git commit -m &quot;...&quot;" style="endArrow=block;endFill=1;html=1;strokeColor=#194257;strokeWidth=1.5;fontColor=#0e242f;fontSize=11;verticalAlign=bottom;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="155" as="sourcePoint" />
+            <mxPoint x="270" y="155" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" value="2: git push origin main" style="endArrow=block;endFill=1;html=1;strokeColor=#194257;strokeWidth=1.5;fontColor=#0e242f;fontSize=11;verticalAlign=bottom;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="90" y="195" as="sourcePoint" />
+            <mxPoint x="270" y="195" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" value="3: Sincroniza commits (main)" style="endArrow=block;endFill=1;html=1;strokeColor=#194257;strokeWidth=1.5;fontColor=#0e242f;fontSize=11;verticalAlign=bottom;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="280" y="235" as="sourcePoint" />
+            <mxPoint x="455" y="235" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- FRAGMENTO ALT: BACKEND -->
+        <mxCell id="alt_be" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;width=46;height=24;fillColor=none;strokeColor=#194257;strokeWidth=1.5;fontColor=#194257;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="415" y="265" width="555" height="250" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_be_cond" value="[Cambios en backend/**]" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontStyle=1;fontColor=#1e78a2;" vertex="1" parent="1">
+          <mxGeometry x="470" y="267" width="200" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="act_wf_be" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#a8d3dc;strokeColor=#194257;" vertex="1" parent="1">
+          <mxGeometry x="660" y="305" width="10" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="act_api" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#a8d3dc;strokeColor=#194257;" vertex="1" parent="1">
+          <mxGeometry x="870" y="435" width="10" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m4" value="4: Dispara main_api-biblioteca-urp.yml" style="endArrow=block;endFill=1;html=1;strokeColor=#194257;strokeWidth=1.5;fontColor=#0e242f;fontSize=11;verticalAlign=bottom;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="465" y="310" as="sourcePoint" />
+            <mxPoint x="660" y="310" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" value="5: restore + build + dotnet test (92/92)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#194257;strokeWidth=1.5;fontColor=#0e242f;fontSize=11;align=left;" edge="1" parent="1">
+          <mxGeometry x="0.1" y="10" relative="1" as="geometry">
+            <mxPoint x="670" y="340" as="sourcePoint" />
+            <mxPoint x="670" y="370" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="720" y="340" />
+              <mxPoint x="720" y="370" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="alt_be_ok" value="opt" style="shape=umlFrame;whiteSpace=wrap;html=1;width=42;height=22;fillColor=none;strokeColor=#166534;strokeWidth=1.2;fontColor=#166534;fontStyle=1;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="625" y="390" width="325" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_be_ok_cond" value="[Pruebas OK]" style="text;html=1;align=left;verticalAlign=middle;fontSize=10.5;fontStyle=1;fontColor=#166534;" vertex="1" parent="1">
+          <mxGeometry x="672" y="391" width="120" height="18" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m6" value="6: dotnet publish + Deploy" style="endArrow=block;endFill=1;html=1;strokeColor=#194257;strokeWidth=1.5;fontColor=#0e242f;fontSize=11;verticalAlign=bottom;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="670" y="440" as="sourcePoint" />
+            <mxPoint x="870" y="440" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m7" value="7: API activa (/health/live 200 OK)" style="endArrow=open;endFill=0;dashed=1;html=1;strokeColor=#166534;strokeWidth=1.5;fontColor=#166534;fontSize=11;verticalAlign=bottom;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="870" y="482" as="sourcePoint" />
+            <mxPoint x="90" y="482" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+
+        <!-- FRAGMENTO ALT: FRONTEND -->
+        <mxCell id="alt_fe" value="alt" style="shape=umlFrame;whiteSpace=wrap;html=1;width=46;height=24;fillColor=none;strokeColor=#194257;strokeWidth=1.5;fontColor=#194257;fontStyle=1;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="415" y="540" width="985" height="295" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_fe_cond" value="[Cambios en frontend/**]" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontStyle=1;fontColor=#1e78a2;" vertex="1" parent="1">
+          <mxGeometry x="470" y="542" width="210" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="act_wf_fe" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#a8d3dc;strokeColor=#194257;" vertex="1" parent="1">
+          <mxGeometry x="1080" y="585" width="10" height="190" as="geometry" />
+        </mxCell>
+        <mxCell id="act_swa" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#a8d3dc;strokeColor=#194257;" vertex="1" parent="1">
+          <mxGeometry x="1297" y="755" width="10" height="55" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m8" value="8: Dispara azure-static-web-apps.yml" style="endArrow=block;endFill=1;html=1;strokeColor=#194257;strokeWidth=1.5;fontColor=#0e242f;fontSize=11;verticalAlign=bottom;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="465" y="590" as="sourcePoint" />
+            <mxPoint x="1080" y="590" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9" value="9: npm ci + ng test --watch=false (15/15)" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#194257;strokeWidth=1.5;fontColor=#0e242f;fontSize=11;align=left;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1090" y="615" as="sourcePoint" />
+            <mxPoint x="1090" y="645" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1140" y="615" />
+              <mxPoint x="1140" y="645" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="alt_fe_ok" value="opt" style="shape=umlFrame;whiteSpace=wrap;html=1;width=42;height=22;fillColor=none;strokeColor=#166534;strokeWidth=1.2;fontColor=#166534;fontStyle=1;fontSize=10.5;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="665" width="340" height="155" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_fe_ok_cond" value="[Pruebas OK]" style="text;html=1;align=left;verticalAlign=middle;fontSize=10.5;fontStyle=1;fontColor=#166534;" vertex="1" parent="1">
+          <mxGeometry x="1087" y="666" width="120" height="18" as="geometry" />
+        </mxCell>
+
+        <mxCell id="m10" value="10: Inyecta Secret API_URL en config.json" style="edgeStyle=orthogonalEdgeStyle;html=1;endArrow=block;endFill=1;strokeColor=#194257;strokeWidth=1.5;fontColor=#0e242f;fontSize=11;align=left;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1090" y="700" as="sourcePoint" />
+            <mxPoint x="1090" y="730" as="targetPoint" />
+            <Array as="points">
+              <mxPoint x="1140" y="700" />
+              <mxPoint x="1140" y="730" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m11" value="11: Build Angular + Upload SPA" style="endArrow=block;endFill=1;html=1;strokeColor=#194257;strokeWidth=1.5;fontColor=#0e242f;fontSize=11;verticalAlign=bottom;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1090" y="760" as="sourcePoint" />
+            <mxPoint x="1297" y="760" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m12" value="12: Web SPA activa (200 OK)" style="endArrow=open;endFill=0;dashed=1;html=1;strokeColor=#166534;strokeWidth=1.5;fontColor=#166534;fontSize=11;verticalAlign=bottom;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1297" y="802" as="sourcePoint" />
+            <mxPoint x="90" y="802" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
