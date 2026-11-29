@@ -1,4 +1,5 @@
 using Biblioteca.Infrastructure.Entities;
+using Biblioteca.Infrastructure.Persistence.Configurations;
 using Microsoft.EntityFrameworkCore;
 
 namespace Biblioteca.Infrastructure.Persistence;
@@ -32,113 +33,14 @@ public class BibliotecaDbContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Facultad>(entity =>
-        {
-            entity.ToTable("Facultad");
-            entity.HasKey(e => e.IdFacultad);
-            entity.Property(e => e.IdFacultad).HasColumnName("id_facultad");
-            entity.Property(e => e.NombreFacultad).HasColumnName("nombre_facultad").HasMaxLength(100).IsRequired();
-        });
-
-        modelBuilder.Entity<Lector>(entity =>
-        {
-            entity.ToTable("Lector");
-            entity.HasKey(e => e.IdLector);
-            entity.Property(e => e.IdLector).HasColumnName("id_lector");
-            entity.Property(e => e.TipoDoc).HasColumnName("tipo_doc").HasMaxLength(10).IsRequired();
-            entity.Property(e => e.NumeroDoc).HasColumnName("numero_doc").HasMaxLength(20).IsRequired();
-            entity.Property(e => e.Nombres).HasColumnName("nombres").HasMaxLength(100).IsRequired();
-            entity.Property(e => e.ApellidoPaterno).HasColumnName("apellido_paterno").HasMaxLength(50).IsRequired();
-            entity.Property(e => e.ApellidoMaterno).HasColumnName("apellido_materno").HasMaxLength(50);
-            entity.Property(e => e.CorreoInstitucional).HasColumnName("correo_institucional").HasMaxLength(100).IsRequired();
-            entity.Property(e => e.Telefono).HasColumnName("telefono").HasMaxLength(15);
-            entity.Property(e => e.Direccion).HasColumnName("direccion").HasMaxLength(200);
-            entity.Property(e => e.TipoLector).HasColumnName("tipo_lector").HasMaxLength(20).IsRequired();
-            entity.Property(e => e.EstadoLector).HasColumnName("estado_lector").HasMaxLength(20).HasDefaultValue("Activo").IsRequired();
-            entity.Property(e => e.IdFacultad).HasColumnName("id_facultad");
-
-            entity.HasIndex(e => new { e.TipoDoc, e.NumeroDoc }).IsUnique();
-            entity.HasIndex(e => e.CorreoInstitucional).IsUnique();
-
-            entity.HasOne(e => e.Facultad)
-                .WithMany(f => f.Lectores)
-                .HasForeignKey(e => e.IdFacultad)
-                .OnDelete(DeleteBehavior.NoAction);
-        });
-
-        modelBuilder.Entity<Alumno>(entity =>
-        {
-            entity.ToTable("Alumno");
-            entity.HasKey(e => e.IdLector);
-            entity.Property(e => e.IdLector).HasColumnName("id_lector");
-            entity.Property(e => e.CodigoAlumno).HasColumnName("codigo_alumno").HasMaxLength(9).IsRequired();
-            entity.Property(e => e.Ciclo).HasColumnName("ciclo").IsRequired();
-
-            entity.HasIndex(e => e.CodigoAlumno).IsUnique();
-
-            entity.HasOne(e => e.Lector)
-                .WithOne(l => l.Alumno)
-                .HasForeignKey<Alumno>(e => e.IdLector)
-                .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<Docente>(entity =>
-        {
-            entity.ToTable("Docente");
-            entity.HasKey(e => e.IdLector);
-            entity.Property(e => e.IdLector).HasColumnName("id_lector");
-            entity.Property(e => e.CategoriaDocente).HasColumnName("categoria_docente").HasMaxLength(20).IsRequired();
-
-            entity.HasOne(e => e.Lector)
-                .WithOne(l => l.Docente)
-                .HasForeignKey<Docente>(e => e.IdLector)
-                .OnDelete(DeleteBehavior.Cascade);
-        });
-
-        modelBuilder.Entity<Editorial>(entity =>
-        {
-            entity.ToTable("Editorial");
-            entity.HasKey(e => e.IdEditorial);
-            entity.Property(e => e.IdEditorial).HasColumnName("id_editorial");
-            entity.Property(e => e.NombreEditorial).HasColumnName("nombre_editorial").HasMaxLength(100).IsRequired();
-            entity.Property(e => e.PaisOrigen).HasColumnName("pais_origen").HasMaxLength(50).IsRequired();
-
-            entity.HasIndex(e => e.NombreEditorial).IsUnique();
-        });
-
-        modelBuilder.Entity<Libro>(entity =>
-        {
-            entity.ToTable("Libro");
-            entity.HasKey(e => e.IdLibro);
-            entity.Property(e => e.IdLibro).HasColumnName("id_libro");
-            entity.Property(e => e.Titulo).HasColumnName("titulo").HasMaxLength(200).IsRequired();
-        });
-
-        modelBuilder.Entity<Autor>(entity =>
-        {
-            entity.ToTable("Autor");
-            entity.HasKey(e => e.IdAutor);
-            entity.Property(e => e.IdAutor).HasColumnName("id_autor");
-            entity.Property(e => e.NombreAutor).HasColumnName("nombre_autor").HasMaxLength(200).IsRequired();
-        });
-
-        modelBuilder.Entity<LibroAutor>(entity =>
-        {
-            entity.ToTable("Libro_Autor");
-            entity.HasKey(e => new { e.IdLibro, e.IdAutor });
-            entity.Property(e => e.IdLibro).HasColumnName("id_libro");
-            entity.Property(e => e.IdAutor).HasColumnName("id_autor");
-
-            entity.HasOne(e => e.Libro)
-                .WithMany(l => l.LibroAutores)
-                .HasForeignKey(e => e.IdLibro)
-                .OnDelete(DeleteBehavior.NoAction);
-
-            entity.HasOne(e => e.Autor)
-                .WithMany(a => a.LibroAutores)
-                .HasForeignKey(e => e.IdAutor)
-                .OnDelete(DeleteBehavior.NoAction);
-        });
+        modelBuilder.ApplyConfiguration(new FacultadConfiguration());
+        modelBuilder.ApplyConfiguration(new LectorConfiguration());
+        modelBuilder.ApplyConfiguration(new AlumnoConfiguration());
+        modelBuilder.ApplyConfiguration(new DocenteConfiguration());
+        modelBuilder.ApplyConfiguration(new EditorialConfiguration());
+        modelBuilder.ApplyConfiguration(new LibroConfiguration());
+        modelBuilder.ApplyConfiguration(new AutorConfiguration());
+        modelBuilder.ApplyConfiguration(new LibroAutorConfiguration());
 
         modelBuilder.Entity<Edicion>(entity =>
         {
