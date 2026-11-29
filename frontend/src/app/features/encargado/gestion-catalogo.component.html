@@ -85,68 +85,6 @@
     </form>
   }
 
-  @if (editandoLibro(); as edit) {
-    <form class="alert-box alert-spaced" (ngSubmit)="guardarTitulo()">
-      <div class="kicker-caps kicker-spaced-sm">Editar Título de Libro #{{ edit.idLibro }}</div>
-      <div class="inline-actions">
-        <input
-          class="urp-input input-flex"
-          name="editTitulo"
-          type="text"
-          [ngModel]="edit.titulo"
-          (ngModelChange)="actualizarTituloEdicion($event)"
-        />
-        <button type="submit" class="btn-primary-urp" [disabled]="procesando()">Guardar</button>
-        <button type="button" class="btn-secondary-urp" (click)="editandoLibro.set(null)">Cancelar</button>
-      </div>
-    </form>
-  }
-
-  @if (editandoEdicion(); as edEdit) {
-    <form class="subpanel-divider" (ngSubmit)="guardarEdicionEdicion()">
-      <div class="kicker-caps kicker-spaced">Editar Edición ISBN {{ edEdit.isbn }}</div>
-      <div class="form-grid">
-        <div class="urp-field">
-          <label for="editEdNum">N° Edición</label>
-          <input id="editEdNum" name="editEdNumero" class="urp-input" type="number" min="1" [(ngModel)]="edEdit.numeroEdicion" />
-        </div>
-        <div class="urp-field">
-          <label for="editEdAnio">Año</label>
-          <input id="editEdAnio" name="editEdAnio" class="urp-input" type="number" min="1900" [(ngModel)]="edEdit.anioPublicacion" />
-        </div>
-        <div class="urp-field">
-          <label for="editEdEditorial">Editorial</label>
-          <select id="editEdEditorial" name="editEdIdEditorial" class="urp-input" [(ngModel)]="edEdit.idEditorial">
-            @for (ed of editoriales(); track ed.idEditorial) {
-              <option [ngValue]="ed.idEditorial">{{ ed.nombreEditorial }}</option>
-            }
-          </select>
-        </div>
-      </div>
-      <div class="inline-actions">
-        <button type="submit" class="btn-primary-urp" [disabled]="procesando()">Guardar</button>
-        <button type="button" class="btn-secondary-urp" (click)="editandoEdicion.set(null)">Cancelar</button>
-      </div>
-    </form>
-  }
-
-  @if (trasladandoEjemplar(); as tras) {
-    <form class="alert-box alert-spaced" (ngSubmit)="guardarTraslado()">
-      <div class="kicker-caps kicker-spaced-sm">
-        Trasladar Ejemplar {{ tras.isbn }} (#{{ tras.numeroCopia }}) — {{ tras.titulo }}
-      </div>
-      <div class="inline-actions">
-        <select class="urp-input input-flex" name="trasladoIdFacultad" [(ngModel)]="trasladoIdFacultad">
-          @for (f of facultades(); track f.idFacultad) {
-            <option [ngValue]="f.idFacultad">{{ f.nombreFacultad }}</option>
-          }
-        </select>
-        <button type="submit" class="btn-primary-urp" [disabled]="procesando()">Guardar</button>
-        <button type="button" class="btn-secondary-urp" (click)="trasladandoEjemplar.set(null)">Cancelar</button>
-      </div>
-    </form>
-  }
-
   <div class="urp-field">
     <label for="encSearchCatalogo">Buscar libro o ejemplar (por título, autor o ISBN)</label>
     <input
@@ -191,14 +129,15 @@
           <th mat-header-cell *matHeaderCellDef>Acciones y Transiciones</th>
           <td mat-cell *matCellDef="let ej">
             <div class="inline-actions">
-              <button type="button" class="btn-secondary-urp" (click)="iniciarEdicionTitulo(ej)">
-                Editar título
-              </button>
-              <button type="button" class="btn-secondary-urp" (click)="iniciarEdicionEdicion(ej)">
-                Editar edición
-              </button>
-              <button type="button" class="btn-secondary-urp" (click)="iniciarTraslado(ej)">
-                Trasladar
+              <button
+                type="button"
+                class="btn-icon-urp"
+                title="Editar libro, edición o facultad"
+                aria-label="Editar libro, edición o facultad"
+                [disabled]="procesando()"
+                (click)="abrirEdicion(ej)"
+              >
+                <img src="assets/icons/edit.svg" alt="" />
               </button>
               @for (dest of transicionesDisponibles(ej.tipoEstadoFisico); track dest) {
                 <button type="button" class="btn-secondary-urp" [disabled]="procesando()" (click)="cambiarEstado(ej, dest)">

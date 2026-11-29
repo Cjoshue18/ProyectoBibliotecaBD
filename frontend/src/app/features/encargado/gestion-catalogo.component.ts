@@ -19,6 +19,10 @@ import {
   CrearLibroDialogComponent,
   CrearLibroDialogResult,
 } from './crear-libro-dialog.component';
+import {
+  EditarCatalogoDialogComponent,
+  EditarCatalogoDialogResult,
+} from './editar-catalogo-dialog.component';
 
 interface EjemplarGestionRow {
   idLibro: number;
@@ -59,10 +63,6 @@ export class GestionCatalogoComponent implements OnInit {
   readonly pageIndex = signal(0);
   readonly pageSize = signal(6);
 
-  readonly editandoLibro = signal<{ idLibro: number; titulo: string } | null>(null);
-  readonly editandoEdicion = signal<{ isbn: string; numeroEdicion: number; anioPublicacion: number; idEditorial: number } | null>(null);
-  readonly trasladandoEjemplar = signal<EjemplarGestionRow | null>(null);
-  trasladoIdFacultad = 0;
   readonly mostrarExtra = signal<'none' | 'edicion' | 'ejemplar'>('none');
 
   // Form nueva edición / nuevo ejemplar
@@ -186,7 +186,7 @@ export class GestionCatalogoComponent implements OnInit {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((res) => {
       if (res?.irAAutores) {
-        this.router.navigate(['/encargado/autores-editoriales']);
+        this.router.navigate(['/encargado/autores']);
         return;
       }
       if (res?.creado) {
@@ -196,40 +196,88 @@ export class GestionCatalogoComponent implements OnInit {
     });
   }
 
-  iniciarEdicionTitulo(row: EjemplarGestionRow): void {
-    this.editandoLibro.set({ idLibro: row.idLibro, titulo: row.titulo });
+  abrirEdicion(row: EjemplarGestionRow): void {
+    const libro = this.libros().find((l) => l.idLibro === row.idLibro);
+    const ed = libro?.ediciones.find((e) => e.isbn === row.isbn);
+    const ej = ed?.ejemplares.find((x) => x.numeroCopia === row.numeroCopia);
+    if (!ed || !ej) return;
+
+    this.feedbackExito.set('');
     this.feedbackError.set('');
-  }
-
-  actualizarTituloEdicion(titulo: string): void {
-    this.editandoLibro.update((e) => (e ? { ...e, titulo } : null));
-  }
-
-  guardarTitulo(): void {
-    const edit = this.editandoLibro();
-    const titulo = edit?.titulo.trim() ?? '';
-    if (!edit || !titulo) {
-      this.feedbackError.set('Ingresa un título válido para el libro.');
-      return;
-    }
-
-    this.procesando.set(true);
-    this.feedbackError.set('');
-    this.catalogoApi
-      .actualizarLibro(edit.idLibro, titulo)
+    this.dialog
+      .open<EditarCatalogoDialogComponent, unknown, EditarCatalogoDialogResult>(
+        EditarCatalogoDialogComponent,
+        {
+          data: {
+            idLibro: row.idLibro,
+            titulo: row.titulo,
+            isbn: row.isbn,
+            numeroCopia: row.numeroCopia,
+            numeroEdicion: ed.numeroEdicion,
+            anioPublicacion: ed.anioPublicacion,
+            idEditorial: ed.idEditorial,
+            idFacultad: ej.idFacultad,
+            editoriales: this.editoriales(),
+            facultades: this.facultades(),
+          },
+        },
+      )
+      .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-      next: () => {
-        this.procesando.set(false);
-        this.feedbackExito.set(`Título actualizado a '${titulo}'.`);
-        this.editandoLibro.set(null);
-        this.cargar();
-      },
-      error: (err) => {
-        this.procesando.set(false);
-        this.feedbackError.set(extraerMensajeError(err));
-      },
-    });
+      .subscribe((res) => {
+        if (!res) return;
+        this.procesando.set(true);
+        if (res.tipo === 'titulo') {
+          this.catalogoApi
+            .actualizarLibro(row.idLibro, res.titulo)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+              next: () => {
+                this.procesando.set(false);
+                this.feedbackExito.set(`Título actualizado a '${res.titulo}'.`);
+                this.cargar();
+              },
+              error: (err) => {
+                this.procesando.set(false);
+                this.feedbackError.set(extraerMensajeError(err));
+              },
+            });
+        } else if (res.tipo === 'edicion') {
+          this.catalogoApi
+            .actualizarEdicion(row.isbn, {
+              numeroEdicion: res.numeroEdicion,
+              anioPublicacion: res.anioPublicacion,
+              idEditorial: res.idEditorial,
+            })
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+              next: () => {
+                this.procesando.set(false);
+                this.feedbackExito.set(`Edición ISBN ${row.isbn} actualizada.`);
+                this.cargar();
+              },
+              error: (err) => {
+                this.procesando.set(false);
+                this.feedbackError.set(extraerMensajeError(err));
+              },
+            });
+        } else {
+          this.catalogoApi
+            .trasladarEjemplar(row.isbn, row.numeroCopia, res.idFacultad)
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+              next: () => {
+                this.procesando.set(false);
+                this.feedbackExito.set(`Ejemplar ${row.isbn} (#${row.numeroCopia}) trasladado.`);
+                this.cargar();
+              },
+              error: (err) => {
+                this.procesando.set(false);
+                this.feedbackError.set(extraerMensajeError(err));
+              },
+            });
+        }
+      });
   }
 
   cambiarEstado(row: EjemplarGestionRow, nuevoEstado: string): void {
@@ -253,81 +301,6 @@ export class GestionCatalogoComponent implements OnInit {
         this.feedbackError.set(extraerMensajeError(err));
       },
     });
-  }
-
-  iniciarTraslado(row: EjemplarGestionRow): void {
-    this.trasladandoEjemplar.set(row);
-    const actual = this.facultades().find((f) => f.nombreFacultad === row.nombreFacultad);
-    this.trasladoIdFacultad = actual?.idFacultad ?? (this.facultades()[0]?.idFacultad || 0);
-    this.feedbackExito.set('');
-    this.feedbackError.set('');
-  }
-
-  guardarTraslado(): void {
-    const row = this.trasladandoEjemplar();
-    if (!row || !this.trasladoIdFacultad) return;
-
-    this.procesando.set(true);
-    this.feedbackExito.set('');
-    this.feedbackError.set('');
-
-    this.catalogoApi
-      .trasladarEjemplar(row.isbn, row.numeroCopia, Number(this.trasladoIdFacultad))
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.procesando.set(false);
-          this.feedbackExito.set(`Ejemplar ${row.isbn} (#${row.numeroCopia}) trasladado.`);
-          this.trasladandoEjemplar.set(null);
-          this.cargar();
-        },
-        error: (err) => {
-          this.procesando.set(false);
-          this.feedbackError.set(extraerMensajeError(err));
-        },
-      });
-  }
-
-  iniciarEdicionEdicion(row: EjemplarGestionRow): void {
-    const libro = this.libros().find((l) => l.idLibro === row.idLibro);
-    const ed = libro?.ediciones.find((e) => e.isbn === row.isbn);
-    if (!ed) return;
-    this.editandoEdicion.set({
-      isbn: ed.isbn,
-      numeroEdicion: ed.numeroEdicion,
-      anioPublicacion: ed.anioPublicacion,
-      idEditorial: ed.idEditorial,
-    });
-    this.feedbackExito.set('');
-    this.feedbackError.set('');
-  }
-
-  guardarEdicionEdicion(): void {
-    const ed = this.editandoEdicion();
-    if (!ed || ed.numeroEdicion < 1 || ed.anioPublicacion < 1900 || !ed.idEditorial) {
-      this.feedbackError.set('Completa los datos válidos de la edición.');
-      return;
-    }
-    this.procesando.set(true);
-    this.catalogoApi
-      .actualizarEdicion(ed.isbn, {
-        numeroEdicion: Number(ed.numeroEdicion),
-        anioPublicacion: Number(ed.anioPublicacion),
-        idEditorial: Number(ed.idEditorial),
-      })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: () => {
-          this.procesando.set(false);
-          this.feedbackExito.set(`Edición ISBN ${ed.isbn} actualizada.`);
-          this.editandoEdicion.set(null);
-          this.cargar();
-        },
-        error: (err) => {
-          this.procesando.set(false);
-          this.feedbackError.set(extraerMensajeError(err));
-        },
-      });
   }
 
   registrarEdicion(): void {

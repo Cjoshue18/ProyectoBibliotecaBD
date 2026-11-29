@@ -1,0 +1,72 @@
+<div class="card-flat" style="margin-bottom: 0; min-width: min(92vw, 560px);">
+  <div class="card-header-row">
+    <div>
+      <div class="kicker-caps">Editar Registro · {{ data.isbn }} (#{{ data.numeroCopia }})</div>
+      <h2 class="section-serif heading-flush">{{ data.titulo }}</h2>
+    </div>
+    <button type="button" class="btn-secondary-urp" mat-dialog-close>Cerrar</button>
+  </div>
+
+  @if (error) {
+    <div class="alert-box alert-err" role="alert">{{ error }}</div>
+  }
+
+  <mat-tab-group>
+    <mat-tab label="Título del Libro">
+      <form (ngSubmit)="guardarTitulo()" style="padding-top: 14px;">
+        <div class="urp-field">
+          <label for="dlgCatTitulo">Título del Libro #{{ data.idLibro }}</label>
+          <input id="dlgCatTitulo" name="titulo" class="urp-input" type="text" [(ngModel)]="titulo" />
+        </div>
+        <div class="inline-actions">
+          <button type="submit" class="btn-primary-urp">Guardar Título</button>
+          <button type="button" class="btn-secondary-urp" mat-dialog-close>Cancelar</button>
+        </div>
+      </form>
+    </mat-tab>
+
+    <mat-tab label="Edición (ISBN)">
+      <form (ngSubmit)="guardarEdicion()" style="padding-top: 14px;">
+        <div class="form-grid">
+          <div class="urp-field">
+            <label for="dlgCatNumEd">N° Edición</label>
+            <input id="dlgCatNumEd" name="numeroEdicion" class="urp-input" type="number" min="1" [(ngModel)]="numeroEdicion" />
+          </div>
+          <div class="urp-field">
+            <label for="dlgCatAnio">Año</label>
+            <input id="dlgCatAnio" name="anioPublicacion" class="urp-input" type="number" min="1900" [(ngModel)]="anioPublicacion" />
+          </div>
+          <div class="urp-field">
+            <label for="dlgCatEditorial">Editorial</label>
+            <select id="dlgCatEditorial" name="idEditorial" class="urp-input" [(ngModel)]="idEditorial">
+              @for (ed of data.editoriales; track ed.idEditorial) {
+                <option [ngValue]="ed.idEditorial">{{ ed.nombreEditorial }}</option>
+              }
+            </select>
+          </div>
+        </div>
+        <div class="inline-actions">
+          <button type="submit" class="btn-primary-urp">Guardar Edición</button>
+          <button type="button" class="btn-secondary-urp" mat-dialog-close>Cancelar</button>
+        </div>
+      </form>
+    </mat-tab>
+
+    <mat-tab label="Trasladar Ejemplar">
+      <form (ngSubmit)="guardarTraslado()" style="padding-top: 14px;">
+        <div class="urp-field">
+          <label for="dlgCatFacultad">Facultad Asignada (Copia #{{ data.numeroCopia }})</label>
+          <select id="dlgCatFacultad" name="idFacultad" class="urp-input" [(ngModel)]="idFacultad">
+            @for (f of data.facultades; track f.idFacultad) {
+              <option [ngValue]="f.idFacultad">{{ f.nombreFacultad }}</option>
+            }
+          </select>
+        </div>
+        <div class="inline-actions">
+          <button type="submit" class="btn-primary-urp">Guardar Traslado</button>
+          <button type="button" class="btn-secondary-urp" mat-dialog-close>Cancelar</button>
+        </div>
+      </form>
+    </mat-tab>
+  </mat-tab-group>
+</div>
