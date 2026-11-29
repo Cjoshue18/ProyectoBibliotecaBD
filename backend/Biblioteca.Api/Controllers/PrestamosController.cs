@@ -1,3 +1,4 @@
+using System.ComponentModel.DataAnnotations;
 using Biblioteca.Application.DTOs.Circulacion;
 using Biblioteca.Application.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -13,13 +14,19 @@ public class PrestamosController : ControllerBase
     public PrestamosController(PrestamoService service) => _service = service;
 
     [HttpGet]
+    [ProducesResponseType(typeof(IReadOnlyList<PrestamoDetalleDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<IReadOnlyList<PrestamoDetalleDto>>> Listar(
         [FromQuery] bool? soloActivos,
-        [FromQuery] int? idLector,
+        [FromQuery, Range(1, int.MaxValue)] int? idLector,
         CancellationToken ct) =>
         Ok(await _service.ListarAsync(soloActivos, idLector, ct));
 
     [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Registrar(RegistrarPrestamoRequest req, CancellationToken ct)
     {
         var id = await _service.RegistrarPrestamoAsync(req, ct);
@@ -27,6 +34,12 @@ public class PrestamosController : ControllerBase
     }
 
     [HttpPost("{idPrestamo:int}/devolucion")]
-    public async Task<ActionResult<DevolucionResultadoDto>> RegistrarDevolucion(int idPrestamo, CancellationToken ct) =>
+    [ProducesResponseType(typeof(DevolucionResultadoDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<DevolucionResultadoDto>> RegistrarDevolucion(
+        [Range(1, int.MaxValue)] int idPrestamo,
+        CancellationToken ct) =>
         Ok(await _service.RegistrarDevolucionAsync(idPrestamo, ct));
 }
