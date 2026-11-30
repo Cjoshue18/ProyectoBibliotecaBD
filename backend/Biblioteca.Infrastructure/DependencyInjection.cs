@@ -45,6 +45,7 @@ public static class DependencyInjection
             }));
 
         services.AddScoped<DatabaseHealthChecker>();
+        services.AddScoped<IBibliotecaSpExecutor, BibliotecaSpExecutor>();
 
         return services;
     }
