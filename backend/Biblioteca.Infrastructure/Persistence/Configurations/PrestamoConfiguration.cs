@@ -8,7 +8,12 @@ internal sealed class PrestamoConfiguration : IEntityTypeConfiguration<Prestamo>
 {
     public void Configure(EntityTypeBuilder<Prestamo> entity)
     {
-        entity.ToTable("Prestamo");
+        entity.ToTable("Prestamo", tb =>
+        {
+            tb.HasTrigger("trg_prestamo_validar_ejemplar");
+            tb.HasTrigger("trg_prestamo_validar_estado_lector");
+            tb.HasTrigger("trg_prestamo_validar_limite_lector");
+        });
         entity.HasKey(e => e.IdPrestamo);
         entity.Property(e => e.IdPrestamo).HasColumnName("id_prestamo");
         entity.Property(e => e.FechaPrestamo).HasColumnName("fecha_prestamo").HasColumnType("datetime2(0)").IsRequired();
