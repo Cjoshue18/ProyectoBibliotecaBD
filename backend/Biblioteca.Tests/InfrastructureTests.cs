@@ -130,6 +130,12 @@ public class InfrastructureTests
         var pago = model.FindEntityType(typeof(Pago))!;
         Assert.Equal("decimal(10,2)", pago.FindProperty(nameof(Pago.MontoPagado))!.GetColumnType());
         Assert.Equal(2, pago.GetIndexes().Count(i => i.IsUnique));
+
+        var prestamoEntity = model.FindEntityType(typeof(Prestamo))!;
+        var triggers = prestamoEntity.GetDeclaredTriggers().Select(t => t.GetDatabaseName()).ToList();
+        Assert.Contains("trg_prestamo_validar_ejemplar", triggers);
+        Assert.Contains("trg_prestamo_validar_estado_lector", triggers);
+        Assert.Contains("trg_prestamo_validar_limite_lector", triggers);
     }
 
     [Fact]
