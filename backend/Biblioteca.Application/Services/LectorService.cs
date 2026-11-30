@@ -1,7 +1,7 @@
 using Biblioteca.Application.Domain;
 using Biblioteca.Application.DTOs.Lectores;
 using Biblioteca.Application.Exceptions;
-using Biblioteca.Infrastructure.Entities;
+using Biblioteca.Application.Services.Internal;
 using Biblioteca.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 
@@ -10,11 +10,13 @@ namespace Biblioteca.Application.Services;
 public class LectorService
 {
     private readonly BibliotecaDbContext _db;
+    private readonly IBibliotecaSpExecutor _spExecutor;
 
-    public LectorService(BibliotecaDbContext db)
+    public LectorService(BibliotecaDbContext db, IBibliotecaSpExecutor? spExecutor = null)
     {
         ArgumentNullException.ThrowIfNull(db);
         _db = db;
+        _spExecutor = spExecutor ?? new BibliotecaSpExecutor(db);
     }
 
     public async Task<IReadOnlyList<LectorResumenDto>> ListarAsync(string? q, CancellationToken ct = default)
@@ -60,18 +62,13 @@ public class LectorService
         LectorValidaciones.ValidarCorreoInstitucional(correo);
         LectorValidaciones.ValidarCodigoAlumno(codigoAlumno);
         LectorValidaciones.ValidarCiclo(req.Ciclo);
-        await ValidarUnicidadYFacultadAsync(tipoDoc, numeroDoc, correo, req.IdFacultad, ct);
 
-        if (await _db.Alumnos.AnyAsync(a => a.CodigoAlumno == codigoAlumno, ct))
-            throw new ConflictException($"Ya existe un alumno con código '{codigoAlumno}'.");
-
-        var lector = CrearEntidadLector(tipoDoc, numeroDoc, nombres, apellidoPaterno, req.ApellidoMaterno,
-            correo, req.Telefono, req.Direccion, "Alumno", req.IdFacultad);
-        lector.Alumno = new Alumno { CodigoAlumno = codigoAlumno, Ciclo = req.Ciclo };
-
-        _db.Lectores.Add(lector);
-        await _db.SaveChangesAsync(ct);
-        return lector.IdLector;
+        return await SqlErrorMapper.EjecutarAsync(() => _spExecutor.RegistrarLectorAsync(
+            new RegistrarLectorSpParams(
+                tipoDoc, numeroDoc, nombres, apellidoPaterno, req.ApellidoMaterno,
+                correo, req.Telefono, req.Direccion, "Alumno", req.IdFacultad,
+                codigoAlumno, req.Ciclo, null),
+            ct));
     }
 
     public async Task<int> RegistrarDocenteAsync(RegistrarDocenteRequest req, CancellationToken ct = default)
@@ -88,15 +85,13 @@ public class LectorService
         LectorValidaciones.ValidarDocumento(tipoDoc, numeroDoc);
         LectorValidaciones.ValidarCorreoInstitucional(correo);
         LectorValidaciones.ValidarCategoriaDocente(categoriaDocente);
-        await ValidarUnicidadYFacultadAsync(tipoDoc, numeroDoc, correo, req.IdFacultad, ct);
 
-        var lector = CrearEntidadLector(tipoDoc, numeroDoc, nombres, apellidoPaterno, req.ApellidoMaterno,
-            correo, req.Telefono, req.Direccion, "Docente", req.IdFacultad);
-        lector.Docente = new Docente { CategoriaDocente = categoriaDocente };
-
-        _db.Lectores.Add(lector);
-        await _db.SaveChangesAsync(ct);
-        return lector.IdLector;
+        return await SqlErrorMapper.EjecutarAsync(() => _spExecutor.RegistrarLectorAsync(
+            new RegistrarLectorSpParams(
+                tipoDoc, numeroDoc, nombres, apellidoPaterno, req.ApellidoMaterno,
+                correo, req.Telefono, req.Direccion, "Docente", req.IdFacultad,
+                null, null, categoriaDocente),
+            ct));
     }
 
     public async Task ActualizarAsync(int idLector, ActualizarLectorRequest req, CancellationToken ct = default)
@@ -143,30 +138,4 @@ public class LectorService
         lector.EstadoLector = estado;
         await _db.SaveChangesAsync(ct);
     }
-
-    private async Task ValidarUnicidadYFacultadAsync(string tipoDoc, string numeroDoc, string correo, int idFacultad, CancellationToken ct)
-    {
-        if (!await _db.Facultades.AnyAsync(f => f.IdFacultad == idFacultad, ct))
-            throw new NotFoundException($"No existe la facultad {idFacultad}.");
-        if (await _db.Lectores.AnyAsync(l => l.TipoDoc == tipoDoc && l.NumeroDoc == numeroDoc, ct))
-            throw new ConflictException($"Ya existe un lector con {tipoDoc} '{numeroDoc}'.");
-        if (await _db.Lectores.AnyAsync(l => l.CorreoInstitucional == correo, ct))
-            throw new ConflictException($"Ya existe un lector con correo '{correo}'.");
-    }
-
-    private static Lector CrearEntidadLector(string tipoDoc, string numeroDoc, string nombres, string apPat, string? apMat,
-        string correo, string? telefono, string? direccion, string tipoLector, int idFacultad) => new()
-    {
-        TipoDoc = tipoDoc.Trim(),
-        NumeroDoc = numeroDoc.Trim(),
-        Nombres = nombres.Trim(),
-        ApellidoPaterno = apPat.Trim(),
-        ApellidoMaterno = apMat?.Trim(),
-        CorreoInstitucional = correo.Trim().ToLowerInvariant(),
-        Telefono = telefono?.Trim(),
-        Direccion = direccion?.Trim(),
-        TipoLector = tipoLector,
-        EstadoLector = "Activo",
-        IdFacultad = idFacultad
-    };
 }
