@@ -7,7 +7,7 @@ Adicionalmente, se está incorporando un cliente web desacoplado y una API REST 
 ## Stack
 
 * **Base de Datos:** Azure SQL Database / Microsoft SQL Server
-* **Backend:** C# .NET 10 (ASP.NET Core Web API en N-Capas)
+* **Backend:** C# .NET 10 (ASP.NET Core Web API en N-Capas - 3 capas con responsabilidades separadas)
 * **Acceso a Datos:** Entity Framework Core (ejecución de Stored Procedures y Vistas)
 * **Documentación de API:** Scalar (`Scalar.AspNetCore`)
 * **Frontend:** Angular (Cliente Web SPA desacoplado)
